@@ -1,0 +1,2832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2026 圣诞欧洲四人行 · 赫尔辛基出发 | 米兰 × 阿姆斯特丹</title>
+  <meta name="description" content="2026年12月23–27日四人圣诞欧洲行交互地图攻略：赫尔辛基往返、米兰与阿姆斯特丹路线、预约抢票看板、芬兰扫货指南与圣诞营业避坑。" />
+  <meta property="og:title" content="2026 圣诞欧洲四人行 · 米兰 × 阿姆斯特丹交互攻略" />
+  <meta property="og:description" content="赫尔辛基出发 5天4晚完整路线地图 · 地标图标直览 · 抢票进度看板 · 扫货与交通避坑" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.92);
+      --glass-bg-soft: rgba(255, 255, 255, 0.84);
+      --surface: #FFFFFF;
+      --surface-sub: #F6F7F9;
+      --ink: #0F172A;
+      --ink-2: #334155;
+      --ink-3: #64748B;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+
+      --hel: #0369A1;
+      --hel-soft: #E0F2FE;
+      --milan: #C2412D;
+      --milan-soft: #FDECE8;
+      --ams: #D97706;
+      --ams-soft: #FEF3C7;
+
+      --urgent: #DC2626;
+      --urgent-soft: #FEF2F2;
+      --warn: #D97706;
+      --warn-soft: #FFFBEB;
+      --ok: #059669;
+      --ok-soft: #ECFDF5;
+      --transit: #0F766E;
+      --flight: #4F46E5;
+
+      --shadow-dock: 0 12px 40px rgba(15, 23, 42, 0.14), 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-pill: 0 8px 24px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-pin: 0 4px 12px rgba(15, 23, 42, 0.22), 0 1px 3px rgba(15, 23, 42, 0.12);
+      --shadow-modal: 0 24px 64px rgba(15, 23, 42, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: #E5E7EB;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font-family: inherit; }
+    a { color: var(--hel); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ==================== FULL-BLEED MAP CANVAS ==================== */
+    .map-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #trip-map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Animated Europe Flight Dash */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    .flight-arc-anim {
+      animation: dashFlow 1.6s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flight-arc-anim { animation: none; }
+    }
+
+    /* Custom Zoom Controls Bottom Right */
+    .map-zoom-dock {
+      position: absolute;
+      right: 16px;
+      bottom: 24px;
+      z-index: 600;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-pill);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .zoom-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .zoom-btn:hover { background: rgba(15, 23, 42, 0.06); }
+    .zoom-btn + .zoom-btn { border-top: 1px solid var(--border); }
+
+    /* ==================== TOP-RIGHT MAP LAYER SWITCHER ==================== */
+    .layer-switcher {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 650;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      display: flex;
+      gap: 2px;
+      box-shadow: var(--shadow-pill);
+    }
+    .layer-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .layer-btn:hover { color: var(--ink); }
+    .layer-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* ==================== TOP-CENTER CONTEXTUAL NAV PILL ==================== */
+    .context-nav-wrap {
+      position: absolute;
+      top: 16px;
+      left: calc(368px + 28px);
+      right: 290px;
+      z-index: 640;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .map-viewport.dock-collapsed .context-nav-wrap {
+      left: 72px;
+    }
+    .context-pill {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px;
+      box-shadow: var(--shadow-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .context-pill::-webkit-scrollbar { display: none; }
+    .ctx-btn-primary {
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .ctx-btn-primary:hover { background: #1E293B; transform: translateY(-1px); }
+    .ctx-btn-ghost {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .ctx-btn-ghost:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink); }
+    .ctx-info {
+      padding: 6px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .ctx-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--hel);
+      flex-shrink: 0;
+    }
+
+    /* ==================== LEFT FLOATING GLASS DOCK ==================== */
+    .dock-expand-fab {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 700;
+      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-pill);
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .map-viewport.dock-collapsed .dock-expand-fab {
+      display: inline-flex;
+    }
+
+    .left-dock {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      bottom: 16px;
+      width: 368px;
+      z-index: 680;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: var(--shadow-dock);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .map-viewport.dock-collapsed .left-dock {
+      transform: translateX(-400px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .dock-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.65);
+    }
+    .dock-brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .dock-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .dock-sub {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      font-weight: 600;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .icon-circle-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink-2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .icon-circle-btn:hover { background: #fff; color: var(--ink); }
+
+    /* Segmented App Tabs inside Dock */
+    .dock-seg-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: rgba(15, 23, 42, 0.06);
+      padding: 3px;
+      border-radius: 12px;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      padding: 6px 4px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.16s ease;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+    .seg-badge {
+      background: var(--urgent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+
+    /* City Scope Switcher inside Dock */
+    .scope-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .scope-chip {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink-2);
+      padding: 6px 6px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .scope-chip:hover { background: #fff; color: var(--ink); }
+    .scope-chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink-3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .filter-pill:hover { color: var(--ink); background: #fff; }
+    .filter-pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .filter-pill.urgent-pill.active {
+      background: var(--urgent);
+      border-color: var(--urgent);
+    }
+
+    .dock-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .group-divider {
+      position: sticky;
+      top: -10px;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 7px 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .group-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .stop-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 11px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 10px;
+      align-items: flex-start;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .stop-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      transform: translateY(-1px);
+    }
+    .stop-card.is-active {
+      border-color: var(--hel);
+      box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.18);
+    }
+    .stop-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .stop-seq-mini {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fff;
+    }
+    .stop-seq-mini.u-now { background: var(--urgent); }
+    .stop-seq-mini.u-week { background: var(--warn); }
+    .stop-seq-mini.u-hel { background: var(--hel); }
+
+    .stop-body { min-width: 0; }
+    .stop-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+    .stop-day { font-size: 11px; font-weight: 700; color: var(--ink-3); }
+    .stop-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stop-teaser {
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.42;
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .badge-now { background: var(--urgent-soft); color: var(--urgent); border: 1px solid #FECACA; }
+    .badge-week { background: var(--warn-soft); color: #B45309; border: 1px solid #FDE68A; }
+    .badge-free { background: var(--ok-soft); color: var(--ok); border: 1px solid #A7F3D0; }
+    .badge-colleague { background: #F3E8FF; color: #7E22CE; border: 1px solid #E9D5FF; }
+    .badge-day { background: #F1F5F9; color: #334155; }
+    .badge-hel { background: var(--hel-soft); color: var(--hel); }
+    .badge-milan { background: var(--milan-soft); color: var(--milan); }
+    .badge-ams { background: var(--ams-soft); color: var(--ams); }
+
+    /* ==================== CUSTOM ILLUSTRATED LANDMARK PINS ==================== */
+    .landmark-pin-wrap { background: transparent; border: none; }
+    .landmark-pin {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transform: translate(-50%, -22px);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .landmark-pin:hover {
+      transform: translate(-50%, -25px) scale(1.08);
+    }
+    .pin-squircle {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: #FFFFFF;
+      border: 2px solid rgba(15, 23, 42, 0.14);
+      box-shadow: var(--shadow-pin);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .pin-squircle.u-now { border-color: var(--urgent); }
+    .pin-squircle.u-week { border-color: var(--warn); }
+    .pin-squircle.u-hel { border-color: var(--hel); }
+    .pin-squircle.is-hotel { border-color: var(--ink); background: #FFFDF7; }
+
+    .pin-squircle.u-now::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 16px;
+      border: 2px solid var(--urgent);
+      animation: pinPulse 1.9s infinite;
+      pointer-events: none;
+    }
+    @keyframes pinPulse {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      100% { transform: scale(1.32); opacity: 0; }
+    }
+
+    .pin-num-badge {
+      position: absolute;
+      top: -7px;
+      left: -7px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      line-height: 1;
+    }
+    .pin-num-badge.u-now { background: var(--urgent); }
+    .pin-num-badge.u-week { background: var(--warn); }
+    .pin-num-badge.u-hel { background: var(--hel); }
+
+    .pin-label {
+      margin-top: 3px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      color: var(--ink);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+      line-height: 1.3;
+    }
+
+    /* Route & Europe Hub Pills */
+    .route-pill-icon { background: transparent; border: none; }
+    .route-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink);
+      border: 1.5px solid var(--transit);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: var(--shadow-pill);
+      transform: translate(-50%, -50%);
+    }
+    .route-pill.flight-pill { border-color: var(--flight); color: #312E81; background: rgba(238, 242, 255, 0.96); }
+    .route-pill.warn-pill { border-color: var(--urgent); color: #991B1B; background: rgba(254, 242, 242, 0.96); }
+
+    .hub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #fff;
+      border: 2.5px solid #fff;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: var(--shadow-dock);
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      transition: transform 0.16s ease;
+    }
+    .hub-pill:hover { transform: translate(-50%, -55%) scale(1.05); }
+    .hub-hel { background: var(--hel); }
+    .hub-milan { background: var(--milan); }
+    .hub-ams { background: var(--ams); }
+
+    /* ==================== HOVER POPUP ==================== */
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px !important;
+      padding: 0 !important;
+      overflow: hidden;
+      box-shadow: var(--shadow-modal) !important;
+      border: 1px solid var(--border);
+    }
+    .leaflet-popup-content { margin: 0 !important; width: 292px !important; }
+    .popup-accent-bar { height: 4px; width: 100%; }
+    .popup-card { padding: 13px 15px 14px; font-family: inherit; }
+    .popup-header { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .popup-title { font-size: 15px; font-weight: 800; color: var(--ink); margin-bottom: 2px; line-height: 1.3; }
+    .popup-sub { font-size: 11.5px; color: var(--ink-3); margin-bottom: 7px; }
+    .popup-teaser { font-size: 12.5px; color: var(--ink-2); line-height: 1.48; margin-bottom: 9px; }
+    .popup-transit {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      color: var(--ink-2);
+      margin-bottom: 10px;
+    }
+    .popup-btn {
+      width: 100%;
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .popup-btn:hover { background: #1E293B; }
+
+    /* ==================== RIGHT SLIDE-OVER DETAIL SHEET ("第二个页面") ==================== */
+    .detail-sheet {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      bottom: 16px;
+      width: 452px;
+      z-index: 820;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 22px;
+      box-shadow: var(--shadow-modal);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .detail-sheet.open { display: flex; }
+
+    .detail-hero {
+      padding: 16px 20px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-hero.city-europe { background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); }
+    .detail-hero.city-milan { background: linear-gradient(135deg, #FEF5F3 0%, #FDECE8 100%); }
+    .detail-hero.city-amsterdam { background: linear-gradient(135deg, #FFFBF2 0%, #FEF3C7 100%); }
+
+    .detail-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pill-btn {
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s;
+    }
+    .pill-btn:hover { background: #fff; text-decoration: none; }
+
+    .detail-hero-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .detail-landmark-box {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-pin);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .detail-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 0 0 3px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .detail-subtitle { font-size: 12.5px; color: var(--ink-3); }
+    .detail-tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+
+    .detail-body {
+      padding: 16px 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .detail-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12px;
+      align-items: center;
+    }
+    .booking-alert-box {
+      border-radius: 14px;
+      padding: 13px 15px;
+      border: 1.5px solid;
+    }
+    .booking-alert-box.now { background: var(--urgent-soft); border-color: #FCA5A5; color: #7F1D1D; }
+    .booking-alert-box.week { background: var(--warn-soft); border-color: #FCD34D; color: #78350F; }
+    .booking-alert-box.free { background: var(--ok-soft); border-color: #6EE7B7; color: #064E3B; }
+    .booking-alert-title {
+      font-weight: 800;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .official-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--ink);
+      color: #fff !important;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none !important;
+    }
+    .official-btn:hover { background: #1E293B; }
+
+    .detail-section {
+      background: #FCFCFD;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+    .detail-section h4 {
+      margin: 0 0 7px;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink);
+    }
+    .detail-section p, .detail-section li {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ink-2);
+      margin: 0;
+    }
+    .detail-section ul { margin: 0; padding-left: 18px; }
+    .detail-section li + li { margin-top: 5px; }
+
+    .detail-footer {
+      padding: 11px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==================== EDITORIAL SHEET OVERLAYS (BOOKING / SHOPPING / LOGISTICS) ==================== */
+    .editorial-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .editorial-backdrop.open { display: flex; }
+    .editorial-modal {
+      background: rgba(250, 250, 248, 0.98);
+      width: 100%;
+      max-width: 1060px;
+      max-height: 90vh;
+      border-radius: 24px;
+      box-shadow: var(--shadow-modal);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .editorial-topbar {
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .editorial-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-sub);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .editorial-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 26px 40px;
+    }
+
+    .section-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 58%, #0369A1 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    .section-hero h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+    .section-hero p { margin: 0; font-size: 13.5px; color: #CBD5E1; line-height: 1.55; }
+
+    .progress-wrap {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #34D399, #10B981);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .progress-label { margin-top: 6px; font-size: 12px; font-weight: 700; color: #A7F3D0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .info-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .info-card h3 { margin: 0 0 8px; font-size: 15px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .info-card p, .info-card li { font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+    .info-card ul { margin: 6px 0 0; padding-left: 18px; }
+
+    .flight-pass {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .flight-pass-head {
+      background: #0F172A;
+      color: #fff;
+      padding: 9px 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .flight-pass-body { padding: 14px; }
+    .flight-codes { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .airport-code { font-size: 22px; font-weight: 800; }
+    .airport-time { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+    .flight-arc-line {
+      flex: 1;
+      margin: 0 10px;
+      border-top: 2px dashed var(--border-strong);
+      text-align: center;
+      height: 1px;
+    }
+    .flight-arc-line span {
+      position: relative;
+      top: -10px;
+      background: #fff;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hel);
+    }
+
+    .check-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .check-item.done { opacity: 0.56; background: #F8FAFC; }
+    .check-item.done .check-title { text-decoration: line-through; }
+    .check-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--ok); cursor: pointer; flex-shrink: 0; }
+    .check-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .check-desc { font-size: 13px; color: var(--ink-2); line-height: 1.52; margin-bottom: 8px; }
+    .check-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .holiday-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .holiday-table th, .holiday-table td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; line-height: 1.5; }
+    .holiday-table th { background: var(--surface-sub); font-weight: 800; }
+
+    .offline-banner {
+      display: none;
+      position: absolute;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 660;
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      color: #92400E;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-pill);
+    }
+
+    /* ==================== MOBILE BOTTOM-DRAWER LAYOUT ==================== */
+    @media (max-width: 820px) {
+      .context-nav-wrap {
+        left: 12px;
+        right: 12px;
+        top: 12px;
+        justify-content: flex-start;
+      }
+      .layer-switcher {
+        top: 60px;
+        right: 12px;
+      }
+      .map-zoom-dock {
+        right: 12px;
+        bottom: 44vh;
+      }
+      .left-dock {
+        top: auto;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        width: auto;
+        height: 40vh;
+        border-radius: 20px;
+      }
+      .map-viewport.dock-collapsed .left-dock {
+        transform: translateY(45vh);
+      }
+      .dock-expand-fab {
+        top: auto;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .detail-sheet {
+        top: 10vh;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        border-radius: 22px 22px 0 0;
+      }
+      .editorial-backdrop { padding: 0; }
+      .editorial-modal { max-height: 100vh; height: 100vh; border-radius: 0; }
+      .editorial-scroll { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="map-viewport" id="map-viewport">
+  <!-- Full-bleed Google Map -->
+  <div id="trip-map"></div>
+
+  <!-- Top-Center Contextual Back / Quick City Nav Pill -->
+  <div class="context-nav-wrap">
+    <div class="context-pill" id="context-pill"></div>
+  </div>
+
+  <!-- Top-Right Custom Frosted Map Layer Switcher -->
+  <div class="layer-switcher" id="layer-switcher">
+    <button class="layer-btn active" data-layer="google">谷歌街道</button>
+    <button class="layer-btn" data-layer="satellite">卫星混合</button>
+    <button class="layer-btn" data-layer="topo">地形备用</button>
+  </div>
+
+  <div class="offline-banner" id="offline-banner">
+    当前无法加载谷歌地图，已自动切换备用地图；所有行程点位与攻略详情均可正常使用。
+  </div>
+
+  <!-- Custom Bottom-Right Zoom Controls -->
+  <div class="map-zoom-dock">
+    <button class="zoom-btn" id="zoom-in-btn" title="放大地图" aria-label="放大">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="zoom-btn" id="zoom-out-btn" title="缩小地图" aria-label="缩小">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>
+    </button>
+  </div>
+
+  <!-- Expand Dock FAB (when collapsed) -->
+  <button class="dock-expand-fab" id="dock-expand-btn">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    <span>展开行程列表</span>
+  </button>
+
+  <!-- Left Floating Glass Dock -->
+  <aside class="left-dock" id="left-dock">
+    <div class="dock-header">
+      <div class="dock-brand-row">
+        <div>
+          <div class="dock-title">2026 圣诞欧洲四人行</div>
+          <div class="dock-sub">
+            <span>赫尔辛基往返</span>
+            <span>·</span>
+            <span>12/23–12/27</span>
+            <span>·</span>
+            <span>米兰 × 阿姆</span>
+          </div>
+        </div>
+        <button class="icon-circle-btn" id="dock-collapse-btn" title="收起列表看全屏地图" aria-label="收起列表">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- 4-item Segmented Nav -->
+      <div class="dock-seg-nav">
+        <button class="seg-btn active" data-sheet="map">行程</button>
+        <button class="seg-btn" data-sheet="booking">必约 <span class="seg-badge" id="pending-count">0</span></button>
+        <button class="seg-btn" data-sheet="shopping">扫货</button>
+        <button class="seg-btn" data-sheet="logistics">交通</button>
+      </div>
+
+      <!-- City Scope Chips -->
+      <div class="scope-row">
+        <button class="scope-chip active" data-scope="europe">欧洲全景</button>
+        <button class="scope-chip" data-scope="milan">米兰 (#1–12)</button>
+        <button class="scope-chip" data-scope="amsterdam">阿姆 (#13–31)</button>
+      </div>
+
+      <!-- Day & Tag Filters -->
+      <div class="filter-row" id="filter-row">
+        <button class="filter-pill active" data-filter="all">全部</button>
+        <button class="filter-pill" data-filter="day1">D1</button>
+        <button class="filter-pill" data-filter="day2">D2</button>
+        <button class="filter-pill" data-filter="day3">D3</button>
+        <button class="filter-pill" data-filter="day4">D4</button>
+        <button class="filter-pill" data-filter="day5">D5</button>
+        <button class="filter-pill urgent-pill" data-filter="booking">必约</button>
+        <button class="filter-pill" data-filter="shopping">扫货</button>
+        <button class="filter-pill" data-filter="transit">机场/住</button>
+      </div>
+    </div>
+
+    <div class="dock-list" id="dock-list"></div>
+  </aside>
+
+  <!-- Right Slide-Over Detail Sheet ("第二个页面") -->
+  <section class="detail-sheet" id="detail-sheet" aria-label="地点详情攻略">
+    <div class="detail-hero" id="detail-hero">
+      <div class="detail-topbar">
+        <button class="pill-btn" id="detail-close-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          <span>返回地图</span>
+        </button>
+        <button class="icon-circle-btn" id="detail-x-btn" aria-label="关闭">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="detail-hero-inner"></div>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+    <div class="detail-footer">
+      <button class="pill-btn" id="detail-prev-btn">← 上一站</button>
+      <button class="pill-btn" id="detail-locate-btn">在地图聚焦</button>
+      <button class="pill-btn" id="detail-next-btn">下一站 →</button>
+    </div>
+  </section>
+</div>
+
+<!-- Editorial Modal Overlay for Booking / Shopping / Logistics -->
+<div class="editorial-backdrop" id="editorial-backdrop" role="dialog" aria-modal="true">
+  <div class="editorial-modal" id="editorial-modal">
+    <div class="editorial-topbar">
+      <button class="pill-btn" id="editorial-back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span>返回地图</span>
+      </button>
+      <div class="editorial-tabs">
+        <button class="seg-btn" data-esheet="booking">抢票看板</button>
+        <button class="seg-btn" data-esheet="shopping">芬兰扫货</button>
+        <button class="seg-btn" data-esheet="logistics">交通避坑</button>
+      </div>
+      <button class="icon-circle-btn" id="editorial-x-btn" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="editorial-scroll" id="editorial-scroll"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin=""></script>
+<script>
+// ==================== 1. HAND-CRAFTED DUO-TONE LANDMARK SVGS ====================
+const LANDMARK_SVGS = {
+  plane: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  home: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill="#FEF3C7" stroke="#0F172A" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 21v-6h6v6" fill="#FDE68A" stroke="#0F172A" stroke-width="1.8"/></svg>`,
+  train: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="14" rx="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.8"/><path d="M5 11h14M8 21l2-4M16 21l-2-4" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="14" r="1" fill="#0F766E"/><circle cx="15" cy="14" r="1" fill="#0F766E"/></svg>`,
+  cathedral: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2v4M7 5v4M17 5v4" stroke="#C2412D" stroke-width="1.8" stroke-linecap="round"/><path d="M12 6 9 11h6l-3-5zM7 9l-2 4h4L7 9zM17 9l-2 4h4l-2-4z" fill="#FDECE8" stroke="#C2412D" stroke-width="1.6" stroke-linejoin="round"/><rect x="4" y="13" width="16" height="8" fill="#FDECE8" stroke="#C2412D" stroke-width="1.7"/><path d="M10.5 21v-4a1.5 1.5 0 0 1 3 0v4" fill="#fff" stroke="#C2412D" stroke-width="1.6"/></svg>`,
+  castle: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 6v3h3V6h3v3h4V6h3v3h3V6v15H4V6z" fill="#FDECE8" stroke="#9A3412" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21v-5a2 2 0 0 1 4 0v5" fill="#fff" stroke="#9A3412" stroke-width="1.7"/></svg>`,
+  painting: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/><path d="M6 15l3.5-3.5 3 3 2.5-2.5L19 15" stroke="#DC2626" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9.5" r="1.4" fill="#DC2626"/></svg>`,
+  stadium: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="9" rx="9" ry="4" fill="#DCFCE7" stroke="#047857" stroke-width="1.8"/><path d="M3 9v6c0 2.2 4 4 9 4s9-1.8 9-4V9" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/><ellipse cx="12" cy="9" rx="5" ry="1.8" stroke="#047857" stroke-width="1.4"/></svg>`,
+  sunflower: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" fill="#FEF08A" stroke="#D97706" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3.6" fill="#92400E"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke="#D97706" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  museum: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 9 12 3l9 6H3z" fill="#E0E7FF" stroke="#3730A3" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 9v9M10 9v9M14 9v9M18 9v9" stroke="#3730A3" stroke-width="1.8" stroke-linecap="round"/><path d="M3 20h18" stroke="#3730A3" stroke-width="2" stroke-linecap="round"/></svg>`,
+  microscope: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 18h12M9 21h6" stroke="#7E22CE" stroke-width="1.9" stroke-linecap="round"/><path d="M11 4l3 1-2.5 7.5-3-1L11 4z" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.7" stroke-linejoin="round"/><path d="M13 8a6 6 0 0 1 2 10" stroke="#7E22CE" stroke-width="1.9" stroke-linecap="round"/><path d="M6 14h6" stroke="#7E22CE" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+  book: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v16H4.5A2.5 2.5 0 0 0 2 21V5.5z" fill="#EDE9FE" stroke="#5B21B6" stroke-width="1.8" stroke-linejoin="round"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v16h7.5a2.5 2.5 0 0 1 2.5 2V5.5z" fill="#F5F3FF" stroke="#5B21B6" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  beer: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="7" width="10" height="13" rx="2" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8"/><path d="M15 9h2.5a2.5 2.5 0 0 1 0 5H15" stroke="#B45309" stroke-width="1.8"/><path d="M6 7c0-2 2-3 4-2.5C11 3 14 3.5 14.5 7" fill="#fff" stroke="#B45309" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  boat: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 15h16l-2 4H6l-2-4z" fill="#FEF3C7" stroke="#0369A1" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 15l2-4h8l2 4" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.7"/><path d="M3 21c2-1 4-1 6 0s4 1 6 0 4-1 6 0" stroke="#0284C7" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+  tree: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3 6.5 11h3.2L5 17.5h14L14.3 11h3.2L12 3z" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 17.5V21" stroke="#92400E" stroke-width="2" stroke-linecap="round"/></svg>`,
+  shop: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 7h14l1 13H4L5 7z" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" stroke="#BE185D" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  cheese: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 12 16 5c2.5 1.8 4.2 4.2 5 7H3z" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.8" stroke-linejoin="round"/><rect x="3" y="12" width="18" height="7" rx="1" fill="#FDE047" stroke="#CA8A04" stroke-width="1.8"/><circle cx="8.5" cy="15.5" r="1.2" fill="#CA8A04"/><circle cx="14.5" cy="15" r="1.4" fill="#CA8A04"/></svg>`,
+  food: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 13a8 8 0 0 0 16 0H4z" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 10c0-1.5 1-2.5 0-4M12 10c0-1.5 1-2.5 0-4M16 10c0-1.5 1-2.5 0-4" stroke="#C2410C" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  lantern: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3v3" stroke="#991B1B" stroke-width="1.8" stroke-linecap="round"/><rect x="7" y="6" width="10" height="12" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/><path d="M10 21h4" stroke="#991B1B" stroke-width="1.8" stroke-linecap="round"/></svg>`
+};
+
+// ==================== 2. TRIP DATA ====================
+const FLIGHTS = [
+  {
+    code: "FR3393",
+    airline: "瑞安航空 Ryanair",
+    date: "12月23日（周三）",
+    depCode: "HEL",
+    arrCode: "BGY",
+    depTime: "12:45",
+    depAirport: "赫尔辛基万塔",
+    arrTime: "14:55",
+    arrAirport: "米兰贝加莫",
+    duration: "3h 10m（意大利慢1h）",
+    tips: "廉航注意随身包尺寸（40×20×25cm免费小包，带登机箱需买 Priority）。落地后坐机场大巴到中央车站最划算。"
+  },
+  {
+    code: "KL1614",
+    airline: "荷兰皇家航空 KLM",
+    date: "12月25日（周五·圣诞节）",
+    depCode: "LIN",
+    arrCode: "AMS",
+    depTime: "10:55",
+    depAirport: "米兰利纳特",
+    arrTime: "12:45",
+    arrAirport: "阿姆史基浦",
+    duration: "1h 50m",
+    tips: "圣诞当天米兰公交缩减，08:00 从酒店打车直达 LIN（约30–35分钟，4人平摊约 €13–16/人）。"
+  },
+  {
+    code: "AY1306",
+    airline: "芬兰航空 Finnair",
+    date: "12月27日（周日）",
+    depCode: "AMS",
+    arrCode: "HEL",
+    depTime: "19:00",
+    depAirport: "阿姆史基浦",
+    arrTime: "22:25",
+    arrAirport: "赫尔辛基万塔",
+    duration: "2h 25m（芬兰快1h）",
+    tips: "早上退房把行李寄存酒店前台，轻装进城玩和扫货；15:45 回酒店取箱，15分钟直达火车去航站楼。"
+  }
+];
+
+const PLACES = [
+  {
+    id: "hel", city: "europe", day: ["day1", "day5"], category: "airport", order: 0,
+    shortName: "赫尔辛基机场", iconType: "plane",
+    name: "赫尔辛基万塔机场 (HEL) 出发/返程", enName: "Helsinki-Vantaa Airport (Home Base)",
+    lat: 60.3172, lng: 24.9633, address: "Lentoasemantie 1, 01530 Vantaa, Finland",
+    urgency: "free", urgencyLabel: "12/23 出发 · 12/27 返抵",
+    hours: "去程 FR3393 12:45 起飞 → 返程 AY1306 22:25 落地",
+    teaser: "四人圣诞欧洲行起点与终点！12/23 中午从万塔出发，12/27 深夜返回。",
+    transitShort: "去程 FR3393 (12:45起飞) · 返程 AY1306 (22:25落地)",
+    whatIsIt: "你们四个人本次 5 天 4 晚圣诞跨城之旅的大本营起点与终点。12 月 23 日中午从赫尔辛基万塔机场飞往米兰，12 月 27 日深夜从阿姆斯特丹飞回赫尔辛基。",
+    whatWeDo: [
+      "12/23 建议 10:45 前抵达万塔机场（瑞安航 FR3393 对随身包尺寸和提前线上值机查得较严）。",
+      "带上申根居留卡/护照原件与支持非接触支付的银行卡/Apple Pay（意大利、荷兰坐地铁火车都能直接刷卡进站）。",
+      "12/27 返程在史基浦机场买酒或酱料时，记得过完安检在免税店买密封袋装，才能顺利带回赫尔辛基。"
+    ],
+    recommendations: [
+      "轻装妙招：去程尽量背双肩包或买 Priority 带登机箱，方便 12/23 落地米兰直接顺路逛市中心。",
+      "穿衣建议：赫尔辛基出门穿厚外套，但在米兰/阿姆室内博物馆与地铁很暖和，推荐卫衣/抓绒+防风羽绒叠穿。"
+    ],
+    transitDetail: "去程 12/23 FR3393 12:45 HEL → 14:55 BGY；返程 12/27 AY1306 19:00 AMS → 22:25 HEL。"
+  },
+  {
+    id: "bgy", city: "milan", day: ["day1"], category: "airport", order: 1,
+    shortName: "贝加莫机场", iconType: "plane",
+    name: "米兰贝加莫机场 (BGY)", enName: "Milan Bergamo / Orio al Serio Airport",
+    lat: 45.6739, lng: 9.7042, address: "Via Aeroporto 13, 24050 Orio al Serio (BG), Italy",
+    urgency: "free", urgencyLabel: "12/23 14:55 落地",
+    hours: "24小时运行",
+    teaser: "距米兰酒店约 58km！坐机场大巴到中央车站（50min）再转打车最划算。",
+    transitShort: "距酒店 ~58km · 大巴+打车约 1.5h（€15/人）· 专车直达 ~55min（€110–140/车）",
+    whatIsIt: "瑞安航空主力机场，位于米兰东北侧约 55–60 公里处，没有直通地铁，进城主要靠机场巴士。",
+    whatWeDo: [
+      "14:55 落地出航站楼（如果都没托运行李，15:20 就能上大巴）。",
+      "方案 A（推荐）：出大厅坐 Terravision / Flibco / Orio Shuttle 巴士到【米兰中央车站 Milano Centrale】，约 50 分钟（€8–12/人）。",
+      "省时巧思：如果只带小包/登机箱，可以直接在中央车站存包先逛 Duomo + 吃晚饭，晚上直接 4 人打车回 CX 酒店，省掉一趟往返郊区的时间！"
+    ],
+    recommendations: [
+      "巴士票可线上提前买也可出站口现场买，班次极密。",
+      "若行李多想直接回酒店：4 人打车或约接机直达 CX Milan NoM，耗时约 55 分钟，约 €110–140+/车。"
+    ],
+    transitDetail: "BGY → Milano Centrale 约 50km/50min；Milano Centrale → CX Milan NoM 约 9km/打车20–25min（€20–30/车）。"
+  },
+  {
+    id: "centrale", city: "milan", day: ["day1", "day2"], category: "airport", order: 2,
+    shortName: "中央车站", iconType: "train",
+    name: "米兰中央车站 (Milano Centrale)", enName: "Milano Centrale Railway Station",
+    lat: 45.4859, lng: 9.2043, address: "Piazza Duca d'Aosta, 20124 Milano MI, Italy",
+    urgency: "free", urgencyLabel: "交通/存包枢纽",
+    hours: "全天开放 · 存包处一般 07:00–23:00",
+    teaser: "BGY 机场大巴终点站，也是建筑感爆棚的欧洲最美火车站之一。",
+    transitShort: "BGY大巴直达(50min) · 去酒店打车20–25min · M3黄线4站到Duomo",
+    whatIsIt: "米兰核心铁路与机场巴士枢纽，宏伟的新古典主义石拱顶大厅本身就是打卡地标。",
+    whatWeDo: [
+      "作为 12/23 下午 BGY 机场大巴的落脚点。",
+      "如果不先回酒店，可在车站内 Kipoint 或周边 Bounce/Radical Storage 寄存行李（约 €5–7/件），直接坐黄线地铁 M3 4 站（8分钟）冲去 Duomo。"
+    ],
+    recommendations: [
+      "站内 Mercato Centrale 美食广场有很多意式小吃和披萨，赶时间时很适合垫肚子。",
+      "站外广场注意看管手机与背包，不要理会主动递手绳的人。"
+    ],
+    transitDetail: "BGY 大巴 50min 直达；去 CX Milan NoM 酒店约 9km（4人打 Uber/FreeNow 约 €20–30/车，20–25min）。"
+  },
+  {
+    id: "milan_hotel", city: "milan", day: ["day1", "day2", "day3"], category: "hotel", order: 3,
+    shortName: "住宿·CX酒店", iconType: "home",
+    name: "米兰住宿：CX Milan NoM", enName: "CX Milan | NoM (Campus & Hotel)",
+    lat: 45.5295, lng: 9.1398, address: "Via Alda Merini 2, 20026 Novate Milanese (MI), Italy",
+    urgency: "free", urgencyLabel: "12/23–25 连住2晚",
+    hours: "24小时前台",
+    teaser: "位于米兰北郊 Novate Milanese，靠 S1/S3 轻轨进城（15–20min），晚上 4 人打车回最爽。",
+    transitShort: "步行10min到S1/S3车站进城 · 12/25早约车去LIN机场 30km/35min",
+    whatIsIt: "性价比很高的青年/混合型设计酒店公寓（North of Milan），房间现代、公共空间大，很适合 4 个男生住。",
+    whatWeDo: [
+      "12/23 下午/晚上办理入住，放好行李。",
+      "12/24 早上从这里出发进城玩一整天。",
+      "12/25（圣诞节）早上 08:00 退房，提前用 Uber/FreeNow/appTaxi 约车直奔利纳特机场（LIN）。"
+    ],
+    recommendations: [
+      "进城最优方式：白天步行约 9–10 分钟到 Novate Milanese 或 Milano Quarto Oggiaro 站，搭 S1/S3 线 15–20 分钟直达市区 Porta Garibaldi 或 Cadorna（€2.20）。",
+      "晚上返程建议：4 个人直接打车回来（约 20–25 分钟，€20–30/车，人均才 €6–7），比转轻轨走夜路舒服很多。"
+    ],
+    transitDetail: "距 Duomo 市中心约 10km（门到门 35–45min）；距 BGY 约 58km；距 LIN 约 30km（12/25 早直接打车 30–35min）。"
+  },
+  {
+    id: "duomo", city: "milan", day: ["day1", "day2"], category: "sight", order: 4,
+    shortName: "米兰大教堂", iconType: "cathedral",
+    name: "米兰大教堂 & 埃马努埃莱二世长廊", enName: "Duomo di Milano & Galleria Vittorio Emanuele II",
+    lat: 45.4642, lng: 9.1900, address: "Piazza del Duomo, 20122 Milano MI, Italy",
+    urgency: "week", urgencyLabel: "本周官网订登顶票",
+    bookingUrl: "https://www.duomomilano.it/", bookingDeadline: "建议本周内选 12/24 上午时段",
+    hours: "广场全天可逛；大教堂/登顶通常 09:00–19:00（12/24 下午可能提前清场）",
+    teaser: "Day 1 晚看巨型圣诞树与长廊夜景；Day 2 上午登顶走哥特尖塔露台！",
+    transitShort: "S3到Cadorna转M1红线2站 / 从中央车站坐M3黄线4站直达 Duomo 站",
+    whatIsIt: "世界五大教堂之一的哥特式大理石奇迹，旁边紧挨着“世界最美购物长廊”埃马努埃莱二世长廊，广场中央圣诞季会矗立巨型圣诞树。",
+    whatWeDo: [
+      "12/23 晚上：先来广场看圣诞树亮灯、长廊穹顶圣诞装饰，顺路打卡附近小店。",
+      "12/24 上午（强烈推荐登顶）：买含 Rooftop Terraces 的套票，走上大教堂屋顶近距离穿梭在 135 座白色大理石尖塔之间。"
+    ],
+    recommendations: [
+      "买票建议：官网 duomomilano.it 买 Fast-track Lift 或 Stairs 露台+教堂套票。",
+      "着装提醒：教堂内部要求遮盖肩膀与膝盖（冬天一般没问题，记得摘帽）。",
+      "旁边必吃：步行 3 分钟去【Luini Panzerotti】买刚炸好的意式奶酪番茄馅饼（€3–4/个）。",
+      "长廊地面经典动作：在长廊十字中心踩在公牛马赛克的关键部位转一圈祈求好运。"
+    ],
+    transitDetail: "从 CX 酒店乘 S1/S3 转 M1/M3 约 35 分钟直达 Duomo 地铁站。"
+  },
+  {
+    id: "uniqlo_milan", city: "milan", day: ["day1", "day2"], category: "shopping", order: 5,
+    shortName: "优衣库/百货", iconType: "shop",
+    name: "UNIQLO Cordusio & La Rinascente 百货", enName: "UNIQLO Milano Cordusio / La Rinascente",
+    lat: 45.4654, lng: 9.1862, address: "Piazza Cordusio 2, 20123 Milano (距Duomo步行3分钟)",
+    urgency: "free", urgencyLabel: "芬兰没有！趁12/23-24早去",
+    hours: "12/23 正常营业至 ~21:00；12/24 平安夜 18:00 关门；12/25–26 全天关闭",
+    teaser: "重点提醒：芬兰没有优衣库！这家欧式复古银行大楼改造的旗舰店颜值极高。",
+    transitShort: "就在 Duomo 广场西侧步行 3 分钟（地铁 M1 Cordusio 站门口）",
+    whatIsIt: "米兰最漂亮的优衣库旗舰店（百年银行大楼改造），以及大教堂东侧的老牌高端百货 La Rinascente。",
+    whatWeDo: [
+      "12/23 晚上到市中心如果没过 20:30，可以直接顺路冲进优衣库补货（芬兰买不到，自己穿或带回国都划算）。",
+      "12/24 中午逛逛 Rinascente 顶楼食品超市与咖啡露台（露台正对大教堂尖塔侧面，拍照极佳）。"
+    ],
+    recommendations: [
+      "优衣库买啥：Heattech、轻羽绒、摇粒绒、U系列/联名款，以及米兰限定图案 UT。",
+      "Rinascente 顶楼 Food Hall：可买意大利高端圣诞面包 Panettone、Baci 巧克力、松露礼盒。"
+    ],
+    transitDetail: "大教堂广场步行 3 分钟。"
+  },
+  {
+    id: "navigli", city: "milan", day: ["day1"], category: "food", order: 6,
+    shortName: "运河区晚餐", iconType: "food",
+    name: "Navigli 运河区（Day 1 晚餐 + Aperitivo）", enName: "Navigli District",
+    lat: 45.4514, lng: 9.1765, address: "Alzaia Naviglio Grande, 20144 Milano MI, Italy",
+    urgency: "free", urgencyLabel: "无需预约（建议早点去占座）",
+    hours: "酒吧餐厅一般 18:00–01:00（12/23 正常热闹营业）",
+    teaser: "达·芬奇参与设计的古老运河，体验米兰灵魂夜生活 Aperitivo + 意式大餐！",
+    transitShort: "Duomo 坐电车/地铁 M2 至 Porta Genova FS（约15min）· 回酒店打车约22min",
+    whatIsIt: "米兰最有氛围的夜生活与餐饮街区，两条运河两岸布满小酒馆、披萨店和调酒吧，冬天圣诞灯饰倒映在水面上很有感觉。",
+    whatWeDo: [
+      "12/23 晚上 19:30 左右来到这里，先体验米兰特色的【Aperitivo 餐前酒】：点一杯 Negroni Sbagliato 或 Aperol Spritz（€10–14），通常附带一盘火腿奶酪炸物小食。",
+      "之后四个人找家地道小馆吃正餐，喝完酒直接打车回 CX 酒店休息。"
+    ],
+    recommendations: [
+      "推荐吃法：Pizzeria Berberè（手工酸面团披萨）或沿河传统餐馆点【Cotoletta alla Milanese 米兰炸小牛排】+【Risotto alla Milanese 藏红花烩饭】。",
+      "男生饮品：尝试米兰本土发明的 Negroni Sbagliato 或精酿啤酒。"
+    ],
+    transitDetail: "M2 绿线 Porta Genova 站下车即到；晚上 4 人打 Uber 回 CX Milan NoM 酒店约 €24–32/车。"
+  },
+  {
+    id: "sforza", city: "milan", day: ["day2"], category: "sight", order: 7,
+    shortName: "斯福尔扎堡", iconType: "castle",
+    name: "斯福尔扎城堡 & 布雷拉文艺街区", enName: "Castello Sforzesco & Brera",
+    lat: 45.4705, lng: 9.1793, address: "Piazza Castello, 20121 Milano MI, Italy",
+    urgency: "free", urgencyLabel: "城堡庭院免费免约",
+    hours: "城堡庭院每日 07:00–19:30 免费开放；Brera 店铺 12/24 下午 17:00–18:00 陆续关门",
+    teaser: "红砖古堡打卡 + 米兰最有调性的石板街区，顺便买意大利伴手礼。",
+    transitShort: "从 Duomo 步行 12 分钟即到；离 S3 线 Cadorna 站步行仅 5 分钟",
+    whatIsIt: "15 世纪米兰公爵的庞大红砖城堡，紧邻米兰最具艺术气息的 Brera 布雷拉街区。",
+    whatWeDo: [
+      "12/24 上午登顶完大教堂后，沿步行街溜达到斯福尔扎城堡拍红砖城墙与喷泉。",
+      "穿过 Brera 小巷逛精品香水店、药妆店和咖啡馆，站着喝一杯 €1.2–1.5 的地道浓缩咖啡。"
+    ],
+    recommendations: [
+      "男生买手信好去处：Brera 区的【Santa Maria Novella】百年修道院药妆（护手霜、须后水、香氛片）或 Bialetti 摩卡壶专卖店（比芬兰便宜不少）。",
+      "顺路吃一根 Venchi 意式手工冰淇淋 Gelato。"
+    ],
+    transitDetail: "Duomo 步行向西北 12 分钟；距 Cadorna 火车站（可乘 S3 回酒店）步行 5 分钟。"
+  },
+  {
+    id: "last_supper", city: "milan", day: ["day2"], category: "sight", order: 8,
+    shortName: "最后的晚餐", iconType: "painting",
+    name: "【可选冲刺】达·芬奇《最后的晚餐》", enName: "Cenacolo Vinciano (The Last Supper)",
+    lat: 45.4659, lng: 9.1709, address: "Piazza di Santa Maria delle Grazie 2, 20123 Milano",
+    urgency: "now", urgencyLabel: "12/16 周三 13:00 抢最后余票",
+    bookingUrl: "https://cenacolovinciano.org/", bookingDeadline: "下周三 12月16日 赫尔辛基时间 13:00（意时间12:00）蹲官网",
+    hours: "严格分批进入，每场仅限 15 分钟；12/24 通常仅开上午/中午场",
+    teaser: "世界级名画真迹，常规票已罄，唯一机会是提前一周的周三中午放余票！",
+    transitShort: "距斯福尔扎城堡步行 12 分钟 / 距 Cadorna 站步行 8 分钟",
+    whatIsIt: "达·芬奇绘制于圣玛利亚感恩教堂食堂墙上的真迹壁画，为保护颜料严格限流，每次只放约 35 人入内观看 15 分钟。",
+    whatWeDo: [
+      "如果 4 个人对艺术史感兴趣，定个闹钟在 **12月16日（下周三）12:55（赫尔辛基时间）** 刷官网 cenacolovinciano.org 抢 12/23 或 12/24 的余票（约 €15/人）。",
+      "抢不到完全不用强求，把时间留给圣西罗球场或好好吃顿意餐更惬意！"
+    ],
+    recommendations: [
+      "铁律：门票强制实名制（必须带护照原件）；必须提前 30 分钟到售票处换票核验，迟到直接作废不退票。"
+    ],
+    transitDetail: "从 Cadorna 站步行约 8 分钟，或从 Duomo 坐电车 16 路直达门口。"
+  },
+  {
+    id: "sansiro", city: "milan", day: ["day2"], category: "sight", order: 9,
+    shortName: "圣西罗球场", iconType: "stadium",
+    name: "【球迷必去】圣西罗球场 (San Siro)", enName: "San Siro Stadium (Stadio Giuseppe Meazza)",
+    lat: 45.4781, lng: 9.1240, address: "Piazzale Angelo Moratti, 20151 Milano MI, Italy",
+    urgency: "week", urgencyLabel: "本周核对平安夜开放并订票",
+    bookingUrl: "https://www.sansirostadium.com/", bookingDeadline: "本周确认 12/24 是否有缩减时间并订票",
+    hours: "冬季常规 09:30–17:00（12/24 下午可能提前闭馆，建议选上午或中午）",
+    teaser: "AC米兰与国际米兰共同的圣殿！参观球员更衣室、通道与草坪看台。",
+    transitShort: "地铁 M5 紫线直达 San Siro Stadio 站（从 Garibaldi 坐 M5 约 18 分钟）",
+    whatIsIt: "欧洲最具传奇色彩的足球场之一，AC 米兰与国际米兰的共同主场，参观从 Gate 8 进入，包含博物馆与球场内部动线。",
+    whatWeDo: [
+      "如果 4 个人里有球迷，12/24 下午（13:30–15:30）很适合来朝圣，拍一组并肩站在球员通道和球场边线的合照。",
+      "逛逛官方球迷商店，买球衣、围巾或训练服（很多经典款芬兰买不到）。"
+    ],
+    recommendations: [
+      "票价约 €30–35/人，官网购票省去现场排队，注意先查官方日历确认 12/24 平安夜的具体最晚入场时间。",
+      "不看球的同伴可以直接去 Eataly + Brera + 华人街。"
+    ],
+    transitDetail: "M5 紫线 San Siro Stadio 站下车即到；距 CX Milan NoM 酒店直线很近，打车仅约 15 分钟（€18–25/车）。"
+  },
+  {
+    id: "eataly", city: "milan", day: ["day2"], category: "shopping", order: 10,
+    shortName: "Eataly食品", iconType: "shop",
+    name: "Eataly Milano Smeraldo（食品买手店）", enName: "Eataly Milano Smeraldo",
+    lat: 45.4806, lng: 9.1879, address: "Piazza XXV Aprile 10, 20121 Milano MI, Italy",
+    urgency: "free", urgencyLabel: "12/24 营业至 ~19:00",
+    hours: "12/24 平安夜约 08:00–19:00；12/25 & 12/26 全天关闭",
+    teaser: "意大利食品界旗舰超市！黑松露酱、意面、帕玛森干酪、咖啡豆价格吊打芬兰！",
+    transitShort: "S1/S3 坐到 Porta Garibaldi 站步行 5 分钟 / 距华人街步行 10 分钟",
+    whatIsIt: "由老剧院改建的三层高端意大利美食超市与餐厅综合体，集合了全意大利最顶级的产地食材、咖啡与伴手礼。",
+    whatWeDo: [
+      "12/24 下午在关门前（建议 16:00 前）进来逛 1 小时，买带回赫尔辛基的食材与伴手礼。",
+      "注意：如果无托运行李，**不要买超过 100ml 的橄榄油/醋/红酒/大罐松露酱**！只买 90g 小罐装、干意面、咖啡豆、真空奶酪、巧克力。"
+    ],
+    recommendations: [
+      "芬兰性价比对比必买：100g 以内小罐黑松露酱、Vacche Rosse 真空帕玛森奶酪（比赫尔辛基便宜一半且香得多）、Illy/Lavazza 本土咖啡豆、开心果酱、圣诞 Panettone。"
+    ],
+    transitDetail: "地铁 M2/M5 Garibaldi FS 站步行 5 分钟，也是 S1/S3 线从酒店进城的必经大站。"
+  },
+  {
+    id: "chinatown_milan", city: "milan", day: ["day2"], category: "food", order: 11,
+    shortName: "米兰华人街", iconType: "food",
+    name: "米兰华人街 (Via Paolo Sarpi) & 亚超", enName: "Milan Chinatown & Kathay Asian Supermarket",
+    lat: 45.4814, lng: 9.1763, address: "Via Paolo Sarpi, 20154 Milano MI, Italy",
+    urgency: "free", urgencyLabel: "平安夜晚餐稳妥救星",
+    hours: "中餐馆与亚超平安夜大多照常营业至 21:30–22:30",
+    teaser: "全欧洲水准最高的华人街之一！平安夜餐厅关门不怕饿肚子，顺便逛超大亚超。",
+    transitShort: "距 Eataly 步行 10 分钟 / 距 M5 Monumentale 站步行 5 分钟",
+    whatIsIt: "整洁热闹的步行美食街，汇聚了四川菜、东北烧烤、火锅、台湾卤肉饭、奶茶和米兰最大的亚洲超市 Kathay。",
+    whatWeDo: [
+      "12/24 平安夜当晚很多意餐馆要么休息要么只做天价套餐，来华人街吃顿热气腾腾的川菜/火锅/烤串对住在芬兰的男生来说简直是顶级享受！",
+      "顺便逛逛 Kathay 亚超（全意最大之一，调料零食种类比赫尔辛基多且便宜）。"
+    ],
+    recommendations: [
+      "街边人气小吃：Ravioleria Sarpi（老外也排长队的现包煎饺/葱油饼）、手抓饼、奶茶、麻辣烫。",
+      "4人聚餐：各种正宗川湘菜、烤鱼或潮汕火锅，人均 €20–30 吃到撑。"
+    ],
+    transitDetail: "从 Eataly 步行 10 分钟；饭后 4 人打车回 CX Milan NoM 酒店仅 18 分钟（约 €18–24/车）。"
+  },
+  {
+    id: "lin", city: "milan", day: ["day3"], category: "airport", order: 12,
+    shortName: "利纳特机场", iconType: "plane",
+    name: "米兰利纳特机场 (LIN)", enName: "Milan Linate Airport",
+    lat: 45.4451, lng: 9.2767, address: "Viale Enrico Forlanini, 20090 Segrate (MI), Italy",
+    urgency: "week", urgencyLabel: "12/25 08:00 务必打车前往",
+    hours: "12/25 KL1614 10:55 起飞",
+    teaser: "距离酒店约 30km！圣诞当天地铁 M4 缩减运行，早上直接 4 人约车直达最稳！",
+    transitShort: "CX酒店→LIN 约30km · 约车30–35min（€50–65/车，人均€13–16）",
+    whatIsIt: "离米兰市中心最近的机场（有蓝线 M4，但 12/25 圣诞当天按假日缩减时刻表运行）。",
+    whatWeDo: [
+      "12/25（圣诞节）早上 07:45–08:00 从 CX Milan NoM 酒店出发，乘坐提前约好的出租车/Uber（可在 appTaxi 或请酒店前台帮忙提前预约 4 人大车）。",
+      "约 08:40 到机场，留足 2 小时安检候机，10:55 飞往阿姆斯特丹。"
+    ],
+    recommendations: [
+      "避坑提醒：不要指望 12/25 圣诞节早晨从 Novate 拖着箱子坐 S 线换乘 M4，圣诞清晨郊区铁路班次极少，打车 4 人平摊才十几欧/人，性价比和稳妥度完胜。"
+    ],
+    transitDetail: "CX Milan NoM → LIN 约 30km，驾车 30–35 分钟。"
+  },
+  {
+    id: "ams", city: "amsterdam", day: ["day3", "day5"], category: "airport", order: 13,
+    shortName: "史基浦机场", iconType: "plane",
+    name: "阿姆斯特丹史基浦机场 (AMS)", enName: "Amsterdam Airport Schiphol",
+    lat: 52.3105, lng: 4.7683, address: "Evert van de Beekstraat 202, 1118 CP Schiphol, Netherlands",
+    urgency: "free", urgencyLabel: "NS火车 15分钟直达酒店",
+    hours: "12/25 12:45 落地 · 12/27 19:00 返程起飞",
+    teaser: "距你们酒店仅 13km！地下火车站 NS 火车 15 分钟直达酒店旁 Bijlmer ArenA 站。",
+    transitShort: "NS 直达火车 13–15 min → Amsterdam Bijlmer ArenA（约 €5/人，刷银行卡进站）",
+    whatIsIt: "欧洲体验最好的大型机场之一，航站楼地下直接连通荷兰国铁 NS 火车站，圣诞假期虽按周日时刻表运行，直达车依然每 10–15 分钟一班。",
+    whatWeDo: [
+      "12/25 12:45 落地后不用买纸质票：4 个人直接拿支持非接触支付的信用卡/Apple Pay 在黄色 OVpay 闸机刷卡进站（每人用自己独立的卡/手机设备）。",
+      "坐直达火车约 13–15 分钟到【Amsterdam Bijlmer ArenA】站，出站走 5–8 分钟就是酒店。"
+    ],
+    recommendations: [
+      "12/27 返程在安检后免税店有很大片的荷兰芝士专柜、Tony's 巧克力、Delft 蓝瓷和酒水，可在登机前最后补货（安检后买的液体可带回赫尔辛基）。"
+    ],
+    transitDetail: "AMS ↔ Bijlmer ArenA 站仅约 13km，直达火车 13–15 分钟，比打车更便宜更快。"
+  },
+  {
+    id: "ams_hotel", city: "amsterdam", day: ["day3", "day4", "day5"], category: "hotel", order: 14,
+    shortName: "住宿·Arena", iconType: "home",
+    name: "阿姆住宿：Holiday Inn Express Arena Towers", enName: "Holiday Inn Express Amsterdam - Arena Towers",
+    lat: 52.3106, lng: 4.9462, address: "Hoogoorddreef 66, 1101 BE Amsterdam Zuidoost, Netherlands",
+    urgency: "free", urgencyLabel: "12/25–27 连住2晚（位置极佳）",
+    hours: "24小时前台 · 含免费热早餐 · 退房后可免费寄存行李",
+    teaser: "选址满分！就在阿贾克斯主场旁，离机场火车15min、地铁M54进城15min。",
+    transitShort: "步行6min到 Bijlmer ArenA 站 → M54地铁15min直达中心 / NS火车15min到机场",
+    whatIsIt: "紧邻阿贾克斯主场克鲁伊夫球场与大型商业区 ArenAPoort 的现代化商务酒店，对 4 个男生非常省心（通常含免费自助早餐）。",
+    whatWeDo: [
+      "12/25 约 13:45 抵达办入住放行李，马上坐地铁 M54 进城冲梵高博物馆和灯光节。",
+      "12/27 早上吃饱早餐退房，把行李免费寄存前台，轻装进城买书+扫货；15:45 回来取箱去机场。"
+    ],
+    recommendations: [
+      "酒店周边 5 分钟步行圈内有 KFC、Five Guys、超市 Albert Heijn 和餐厅，晚上回酒店买零食宵夜极其方便。"
+    ],
+    transitDetail: "步行 5–8 分钟到 Bijlmer ArenA 交通枢纽；地铁 M54 约 15 分钟到阿姆斯特丹中央车站。"
+  },
+  {
+    id: "vangogh", city: "amsterdam", day: ["day3"], category: "sight", order: 15,
+    shortName: "梵高博物馆", iconType: "sunflower",
+    name: "梵高博物馆 (Van Gogh Museum)", enName: "Van Gogh Museum",
+    lat: 52.3584, lng: 4.8811, address: "Museumplein 6, 1071 DJ Amsterdam, Netherlands",
+    urgency: "now", urgencyLabel: "今天立刻查票抢票！（最紧迫）",
+    bookingUrl: "https://www.vangoghmuseum.nl/en/visit/tickets-and-ticket-prices", bookingDeadline: "今天（12月9日）马上上官网抢 12/25 15:00–16:00 场次！",
+    hours: "12/25 圣诞当天照常开放：09:00–17:00（12/26–27 同样 09:00–17:00）",
+    teaser: "全荷兰最抢手的博物馆，现场不卖票！Day 3 下午落地放完行李第一站。",
+    transitShort: "酒店坐 M54 到 Vijzelgracht 站步行 10 分钟 / 电车 2、5、12 路到 Museumplein",
+    whatIsIt: "全球收藏梵高画作最多的圣地，能近距离看到《向日葵》《杏花》《麦田群鸦》《吃土豆的人》真迹与书信手稿。",
+    whatWeDo: [
+      "按你要求放在 Day 3（12/25 下午）！从酒店放完行李约 14:15，坐地铁约 25 分钟抵达，预约 **15:00 或 15:30** 的入场时段最稳妥（逛到 17:00 闭馆刚好）。",
+      "备用方案：如果 12/25 下午场次官网已经售罄，立刻看 **12/26 或 12/27** 的余票，把梵高和国家博物馆（或 ABC 书店）对调即可！"
+    ],
+    recommendations: [
+      "强烈建议租中文语音导览，听着梵高生平看画作冲击力翻倍。",
+      "出口纪念品店质量极高：版画、托特包、《杏花》主题周边，比赫尔辛基纪念品好买很多。",
+      "注意：I amsterdam 城市卡不包含梵高博物馆，必须单独官网购票（约 €22）。"
+    ],
+    transitDetail: "Bijlmer ArenA 坐地铁 M54 至 Vijzelgracht（约 13 分钟），出站往博物馆广场走 10 分钟。"
+  },
+  {
+    id: "ice_village", city: "amsterdam", day: ["day3"], category: "sight", order: 16,
+    shortName: "圣诞集市", iconType: "tree",
+    name: "博物馆广场圣诞集市 & 冰场", enName: "Ice*Village Amsterdam (Museumplein)",
+    lat: 52.3578, lng: 4.8828, address: "Museumplein, 1071 DJ Amsterdam, Netherlands",
+    urgency: "free", urgencyLabel: "免预约逛集市（梵高门口）",
+    hours: "12/25 & 12/26 约 11:00–19:00（平日开放至 21:00）",
+    teaser: "17:00 从梵高博物馆出来门口就是！喝热红酒、吃荷兰油球、感受圣诞村氛围。",
+    transitShort: "梵高博物馆与荷兰国家博物馆正中间草坪，步行 1 分钟",
+    whatIsIt: "阿姆斯特丹最有节日气氛的冬季圣诞村，有木屋摊位、热红酒热巧克力、手工圣诞饰品和户外滑冰场。",
+    whatWeDo: [
+      "17:00 梵高博物馆闭馆走出来，天刚好黑了圣诞灯全亮，花 40 分钟逛逛集市垫垫肚子。",
+      "4 个人人手一杯热红酒（Glühwein）或荷兰冬季限定油炸面球（Oliebollen），再去坐灯光节游船。"
+    ],
+    recommendations: [
+      "必吃：现炸的 **Oliebollen**（撒糖粉的葡萄干面球，荷兰圣诞新年专属街头小吃）。"
+    ],
+    transitDetail: "就在梵高博物馆与国家博物馆之间；逛完可步行或坐电车前往运河游船码头。"
+  },
+  {
+    id: "light_festival", city: "amsterdam", day: ["day3"], category: "sight", order: 17,
+    shortName: "灯光节游船", iconType: "boat",
+    name: "阿姆斯特丹灯光节运河游船", enName: "Amsterdam Light Festival Canal Cruise",
+    lat: 52.3770, lng: 4.8975, address: "Stationsplein / Damrak（中央车站前及各运河码头均有发船）",
+    urgency: "week", urgencyLabel: "本周预订 12/25 傍晚暖气船票",
+    bookingUrl: "https://amsterdamlightfestival.com/", bookingDeadline: "本周内订 12/25 18:15–19:30 左右黄金航次",
+    hours: "灯光节亮灯时间每晚 16:30–23:00（全年仅冬季限定！）",
+    teaser: "圣诞节夜晚王牌项目！4个人坐玻璃暖气船喝啤酒看运河两岸 20+ 大型光影艺术装置。",
+    transitShort: "从博物馆广场坐电车 2/12 路或地铁 M52 到 Centraal 码头（约 15 分钟）",
+    whatIsIt: "一年一度的冬季限定盛事，来自全球的艺术家在阿姆斯特丹运河水道与桥梁上打造光影艺术作品，水上仰视视角远超岸上步行。",
+    whatWeDo: [
+      "12/25 晚上 18:15 左右登船，航程约 75 分钟。",
+      "选择【带全景玻璃顶+暖气+船上酒水畅饮/热饮】的船型（约 €25–32/人），12 月底阿姆河上风大，一定要订有暖气的船！"
+    ],
+    recommendations: [
+      "常见靠谱船公司：Lovers, Stromma, Flagship Amsterdam（Flagship 暖气沙龙船体验尤佳）。",
+      "4 个男生直接选含啤酒/葡萄酒/热红酒的套餐，边喝边聊天看运河夜景，超级惬意。"
+    ],
+    transitDetail: "主流游船从中央车站（Centraal）或安妮之家/国立博物馆附近码头出发，看订票确认单上的具体码头。"
+  },
+  {
+    id: "rijsttafel", city: "amsterdam", day: ["day3"], category: "food", order: 18,
+    shortName: "印尼米饭桌", iconType: "food",
+    name: "12/25 圣诞大餐：印尼米饭桌 (Rijsttafel)", enName: "Indonesian Rijsttafel Dinner (Kantjil / Sampurna / Blauw)",
+    lat: 52.3694, lng: 4.8919, address: "Spuistraat 291-293 / Singel 498（市中心 Spui 附近多家名店）",
+    urgency: "now", urgencyLabel: "立刻官网订 12/25 晚上 4 人桌！",
+    bookingUrl: "https://www.kantjil.nl/", bookingDeadline: "今天/明天查 Kantjil & de Tijger、Sampurna 或 Blauw 圣诞夜空桌！",
+    hours: "12/25 圣诞夜不少餐厅休息或仅接受预约（约 18:00–22:00）",
+    teaser: "荷兰历史孕育的顶级团体美食！一桌摆满 15–20 道沙爹/仁当牛肉/咖喱菜，4人吃绝配！",
+    transitShort: "在 Spui 市中心一带，灯光节游船结束后步行/电车 10 分钟可达",
+    whatIsIt: "Rijsttafel 意为“米饭桌”，是荷兰最不可错过的特色菜系：服务员会一次性端上十几种到二十种印尼风味热菜、烤串、仁当焖牛肉、炸香蕉、虾片和香米饭。",
+    whatWeDo: [
+      "12/25（圣诞夜）晚上 20:00 左右在这里吃本次旅行的第一顿圣诞大餐！",
+      "重要提醒：12 月 25 日阿姆斯特丹没有提前订座几乎找不到 4 人空桌，今天就要去几家老字号官网看 12/25 营业情况并锁桌。"
+    ],
+    recommendations: [
+      "备选名单：1) Kantjil & de Tijger（市中心 Spuistraat，氛围热闹） 2) Sampurna（花市旁老字号） 3) Restaurant Blauw（近博物馆区） 4) Tempo Doeloe（老牌经典，辣度够味）。",
+      "预算：人均约 €38–50，点两份不同档位的双人套餐刚好 4 个人分享。"
+    ],
+    transitDetail: "饭后从 Spui 步行到 Waterlooplein 或中央车站坐 M54 地铁 15 分钟回酒店（错过末班车直接 Uber €25 回酒店）。"
+  },
+  {
+    id: "arena_stadium", city: "amsterdam", day: ["day4"], category: "sight", order: 19,
+    shortName: "阿贾克斯球场", iconType: "stadium",
+    name: "【酒店隔壁】克鲁伊夫球场 (阿贾克斯主场)", enName: "Johan Cruijff ArenA",
+    lat: 52.3144, lng: 4.9419, address: "Johan Cruijff Boulevard 1, 1101 AX Amsterdam",
+    urgency: "week", urgencyLabel: "强制官网预约 · 酒店出门即达",
+    bookingUrl: "https://www.johancruijffarena.nl/en/stadium-tours", bookingDeadline: "想去的话本周官网选 12/26 早场（09:30–10:30）",
+    hours: "经典参观通常 09:30–16:30（无现金球场，逢比赛日暂停）",
+    teaser: "就在你们 Holiday Inn 酒店步行 4 分钟处！顺路就能打卡青训传奇阿贾克斯主场。",
+    transitShort: "从 Holiday Inn Express 酒店步行仅 4 分钟（350米）",
+    whatIsIt: "荷甲豪门阿贾克斯（Ajax）主场与荷兰传奇球星克鲁伊夫命名的现代化球场。",
+    whatWeDo: [
+      "如果你们中有球迷，12/26 早上吃完酒店早餐散步就到了，花 1 小时走球场参观，11:00 坐地铁进城无缝衔接 Micropia。",
+      "非球迷可以睡到 09:30 吃饱早餐直接坐 M54 进城。"
+    ],
+    recommendations: [
+      "球场全面实行无现金制且不鼓励现场买票，必须在官网提前锁定时间段。"
+    ],
+    transitDetail: "就在酒店旁，逛完直接从旁边的 Bijlmer ArenA 站坐地铁进城。"
+  },
+  {
+    id: "micropia", city: "amsterdam", day: ["day4"], category: "sight", isColleaguePick: true, order: 20,
+    shortName: "Micropia", iconType: "microscope",
+    name: "ARTIS-Micropia 微生物博物馆", enName: "ARTIS-Micropia",
+    lat: 52.3660, lng: 4.9125, address: "Artisplein, Plantage Kerklaan 38-40, 1018 CZ Amsterdam",
+    urgency: "week", urgencyLabel: "同事力荐！建议官网订 12/26 票",
+    bookingUrl: "https://www.artis.nl/en/artis-micropia", bookingDeadline: "本周预订 12/26 上午场（如 10:30–11:00）",
+    hours: "12/25 & 12/26 节日期间照常开放：09:00/10:00 – 17:00",
+    teaser: "全球唯一专门展示微生物的博物馆！亲吻细菌检测仪、全身微生物扫描，理工男狂喜！",
+    transitShort: "酒店坐 M54 到 Waterlooplein 站，出站步行 8–10 分钟即达",
+    whatIsIt: "你们同事推荐的宝藏！世界上第一座也是唯一一座微生物博物馆，用超级炫酷的互动显微镜、活体培养皿和光影投影，展示肉眼看不见的微观宇宙。",
+    whatWeDo: [
+      "12/26 上午 10:30 入场，留足 **1.5–2 小时** 慢慢玩每个互动机器。",
+      "体验馆内著名的【Kiss-o-meter 接吻测菌仪】（看接吻会交换多少百万微生物，单身男生也可以站上去拍搞笑互动照）、【人体微生物扫描仪】（扫描身上不同部位分别住着什么菌）。",
+      "逛逛出口处极其有趣的理科极客纪念品店！"
+    ],
+    recommendations: [
+      "纪念品强烈推荐：巨型微生物毛绒玩具（如大肠杆菌、噬菌体、青霉素玩偶）、培养基玻璃杯、科学趣味书。",
+      "官网提前购票约 €18–22/人，现场购票通常更贵且可能要等时段。"
+    ],
+    transitDetail: "从酒店坐地铁 M54 直达 Waterlooplein（约13分钟），步行 8 分钟穿过植物园旁林荫道即到。"
+  },
+  {
+    id: "rijksmuseum", city: "amsterdam", day: ["day4"], category: "sight", order: 21,
+    shortName: "国家博物馆", iconType: "museum",
+    name: "荷兰国家博物馆 (Rijksmuseum)", enName: "Rijksmuseum Amsterdam",
+    lat: 52.3600, lng: 4.8852, address: "Museumstraat 1, 1071 XX Amsterdam, Netherlands",
+    urgency: "week", urgencyLabel: "强制官网预约（全年无休）",
+    bookingUrl: "https://www.rijksmuseum.nl/en/tickets", bookingDeadline: "本周订 12/26 下午 13:30 或 14:00 时段",
+    hours: "365天全年开放 09:00–17:00（12/25 & 12/26 均正常开放）",
+    teaser: "荷兰最高艺术殿堂！镇馆之宝伦勃朗《夜巡》、维米尔《倒牛奶的女佣》与震撼图书馆。",
+    transitShort: "从 Micropia 坐电车 14 路转地铁/或打车 8 分钟（4人约 €12）直达门口",
+    whatIsIt: "拥有超过 8000 件展品的荷兰国家级博物馆，重点集中在二楼的“荣誉画廊”以及宛如哈利波特魔法学院的 Cuypers 图书馆。",
+    whatWeDo: [
+      "高效男生逛法（1.5–2 小时）：直奔二楼荣誉画廊看伦勃朗《夜巡》、维米尔《倒牛奶的女佣》；顺便去古老的 Cuypers 图书馆拍照；地下一层还有精细的帆船模型与武器盔甲展厅。",
+      "如果觉得 Day 3 的梵高已经看够艺术，也可以把这 2 小时换成逛街或去风车啤酒屋喝精酿。"
+    ],
+    recommendations: [
+      "强烈推荐下载免费官方 App【Rijksmuseum】，自带中文导览和“1小时精华路线”，不迷路也不累。"
+    ],
+    transitDetail: "地铁 M52 到 Vijzelgracht 步行 7 分钟，或电车 2/5/12 路 Rijksmuseum 站下。"
+  },
+  {
+    id: "heineken", city: "amsterdam", day: ["day4"], category: "sight", order: 22,
+    shortName: "喜力啤酒馆", iconType: "beer",
+    name: "喜力啤酒体验馆 (Heineken Experience)", enName: "Heineken Experience",
+    lat: 52.3579, lng: 4.8918, address: "Stadhouderskade 78, 1072 AE Amsterdam, Netherlands",
+    urgency: "week", urgencyLabel: "本周官网订下午喝酒场",
+    bookingUrl: "https://www.heinekenexperience.com/", bookingDeadline: "圣诞周下午场极易满员，本周尽早锁定 12/26 16:00 左右场次",
+    hours: "节日期间通常开放（约 10:30–19:30，节礼日建议提前看官网时段）",
+    teaser: "男生团快乐老家！百年前的酿酒老厂，沉浸式互动+4D体验+现打超鲜生啤两杯起！",
+    transitShort: "就在国家博物馆旁边！步行仅 7 分钟",
+    whatIsIt: "喜力最原始的酿酒厂改造而成的互动式博物馆，融合啤酒酿造史、超大铜制发酵罐、4D 模拟“变成一瓶啤酒”和最终的地下酒吧畅饮区。",
+    whatWeDo: [
+      "12/26 下午 16:00 逛完博物馆进来“回血”，全程约 1.5 小时。",
+      "最后在酒吧区换取现打超冰喜力生啤，学习专业倒酒手艺，顺便在周边店定制印有自己名字的喜力啤酒瓶。"
+    ],
+    recommendations: [
+      "选基础门票（含2杯生啤）就够玩了；如果酒量好可以选带 Rooftop Bar 的升级票。"
+    ],
+    transitDetail: "距离国家博物馆步行 7 分钟，门口就是地铁 M52 Vijzelgracht 站。"
+  },
+  {
+    id: "jordaan", city: "amsterdam", day: ["day4"], category: "food", order: 23,
+    shortName: "九小街小吃", iconType: "food",
+    name: "乔丹区 & 九小街 (Citywalk + 街头小吃)", enName: "Jordaan & De Negen Straatjes",
+    lat: 52.3702, lng: 4.8837, address: "Reestraat / Hartenstraat / Prinsengracht, Amsterdam",
+    urgency: "free", urgencyLabel: "免费漫步区（12/26 午后部分开）",
+    hours: "街区全天可逛；九小街特色买手店 12/26 约 12:00–18:00 部分营业，12/27 全开",
+    teaser: "阿姆斯特丹最上镜的运河网红街区！吃现炸粗薯条、焦糖华夫饼、挑战生鲱鱼。",
+    transitShort: "从喜力/博物馆区沿运河往北漫步，或电车 2/12 路 10 分钟即达",
+    whatIsIt: "由三条主运河与九条横巷交织而成的历史区，小桥流水、倾斜的运河老屋、独立设计店与街头美食摊扎堆。",
+    whatWeDo: [
+      "12/26 傍晚天色渐暗亮灯后在这里慢慢逛，边走边扫街吃小吃。",
+      "四个男生可以一起挑战一次荷兰国粹生鲱鱼（Broodje Haring），再配一大筒现炸粗薯条。"
+    ],
+    recommendations: [
+      "现炸粗薯条：Fabel Friet（九小街网红店，配松露酱或帕玛森奶酪）或 Vlaams Friteshuis Vleminckx（配花生沙爹酱+蛋黄酱）。",
+      "焦糖华夫饼：Van Wonderen Stroopwafels。",
+      "生鲱鱼摊：Frens Haringhandel（Koningsplein 桥边小摊，配生洋葱和酸黄瓜直接吞）。"
+    ],
+    transitDetail: "贯穿市中心西侧运河带，步行连接 Spui、ABC 书店与红灯区。"
+  },
+  {
+    id: "de_klos", city: "amsterdam", day: ["day4"], category: "food", order: 24,
+    shortName: "烤猪肋排", iconType: "food",
+    name: "Café de Klos（硬核炭烤猪肋排）", enName: "Café de Klos",
+    lat: 52.3638, lng: 4.8825, address: "Kerkstraat 41-43, 1017 GB Amsterdam",
+    urgency: "week", urgencyLabel: "不能网订 · 需 17:00 开门去排",
+    hours: "通常 17:00–23:00（圣诞假期具体营业需当天再确认 Google Maps / 致电）",
+    teaser: "男生团大口吃肉终极站！明火炭烤超大份猪肋排配秘制烟熏酱与烤土豆。",
+    transitShort: "莱顿广场（Leidseplein）旁，距国家博物馆/喜力馆步行 8 分钟",
+    whatIsIt: "阿姆斯特丹传奇级老牌肉食小馆，只做极少数几道菜——炭烤猪肋排（Spare Ribs）、羊排和牛排，门面小而热闹。",
+    whatWeDo: [
+      "这家店不接受在线预订，如果 12/26 晚上想吃，建议 **17:00–17:30** 刚营业就过去拿号（或者留名字在旁边酒吧先喝一杯等位）。",
+      "如果 12/26 客满或休息，备选是西边不远的室内美食广场【Foodhallen】。"
+    ],
+    recommendations: [
+      "必点：Smokey Spare Ribs（炭烤猪肋排，分量巨大，配奶油烤大土豆），再来两扎生啤。"
+    ],
+    transitDetail: "位于 Kerkstraat，距九小街南端步行 5 分钟，距红灯区步行 18 分钟。"
+  },
+  {
+    id: "foodhallen", city: "amsterdam", day: ["day4"], category: "food", order: 25,
+    shortName: "室内美食广场", iconType: "food",
+    name: "【备选美食】Foodhallen 室内美食广场", enName: "Foodhallen Amsterdam",
+    lat: 52.3669, lng: 4.8682, address: "Bellamyplein 51, 1053 AT Amsterdam",
+    urgency: "free", urgencyLabel: "无需预约 · 4人各吃各的",
+    hours: "通常 12:00–23:00（周五六至 00:00；节假日大多营业，防寒避雨圣地）",
+    teaser: "老电车库改建的高颜值美食大厅，20+ 摊位：荷兰炸肉丸、越式法棍、和牛汉堡、精酿吧！",
+    transitShort: "从九小街或莱顿广场坐电车 7/17/19 路 6 分钟到达",
+    whatIsIt: "阿姆斯特丹最受欢迎的室内美食市集，有暖气、空间宽敞，如果 12/26 晚上降温下雨或者餐厅订不到位，来这里完全不用迁就口味。",
+    whatWeDo: [
+      "4 个人各点自己想吃的端到中间大长桌聚餐喝精酿。",
+      "必尝摊位【De BallenBar】的荷兰国民下酒菜 **Bitterballen（脆皮炖牛肉丸）**，外酥里爆浆，配芥末酱和啤酒绝了！"
+    ],
+    recommendations: [
+      "必点：松露牛肉 Bitterballen、现开生蚝吧、The Butcher 汉堡。"
+    ],
+    transitDetail: "电车 7/17/19 路 Ten Katestraat 站下即到。"
+  },
+  {
+    id: "red_light", city: "amsterdam", day: ["day4"], category: "sight", order: 26,
+    shortName: "红灯区夜游", iconType: "lantern",
+    name: "红灯区 (De Wallen) & 棕色咖啡馆喝精酿", enName: "De Wallen & Traditional Brown Cafés",
+    lat: 52.3743, lng: 4.8993, address: "Oudezijds Achterburgwal, 1012 Amsterdam",
+    urgency: "free", urgencyLabel: "免费夜游（严禁对橱窗拍照）",
+    hours: "傍晚天黑后至凌晨最热闹（12/26 正常营业）",
+    teaser: "阿姆最独特的城市文化夜游，顺便找间百年“棕色咖啡馆”喝修道院啤酒。",
+    transitShort: "紧邻水坝广场与中央车站，步行 5 分钟；回酒店直接从 Centraal 坐 M54",
+    whatIsIt: "阿姆斯特丹最古老的运河街区之一，红灯橱窗、Coffeeshop 与数百年历史的传统荷兰小酒馆（Brown Café）共存于此。",
+    whatWeDo: [
+      "12/26 晚饭后 21:00 左右四个男生结伴逛一圈感受城市夜文化（约 40 分钟）。",
+      "找一家氛围好的传统酒吧喝正宗荷兰/比利时精酿（例如 Café Hoppe / In 't Aepjen / 风车啤酒屋 Brouwerij 't IJ）。"
+    ],
+    recommendations: [
+      "最高铁律：绝对不要用手机或相机对着红灯区橱窗拍照，会有安保人员当场制止。",
+      "若有人对 Coffeeshop 好奇：量力而行，切忌空腹或和大量烈酒混着来，别影响第二天赶飞机。"
+    ],
+    transitDetail: "从中央车站或 Nieuwmarkt 站步行 3 分钟；结束夜游坐 M54 地铁（约至 00:30）或 Uber（约 €25）回 Arena 酒店。"
+  },
+  {
+    id: "abc_books", city: "amsterdam", day: ["day5"], category: "shopping", isColleaguePick: true, order: 27,
+    shortName: "ABC书店", iconType: "book",
+    name: "The American Book Center (ABC 美国书店)", enName: "The American Book Center (ABC)",
+    lat: 52.3688, lng: 4.8891, address: "Spui 12, 1012 XA Amsterdam, Netherlands",
+    urgency: "free", urgencyLabel: "同事力荐！12/26 12-18点 / 12/27全天开",
+    hours: "12/25 圣诞当天闭店；12/26 节礼日 12:00–18:00；12/27 周日正常营业（约 10:00–19:00）",
+    teaser: "英语世界书迷天堂！三层独立英文书店，科幻、奇幻、漫画、桌上RPG与科技社科书全到离谱。",
+    transitShort: "酒店坐 M54 到 Waterlooplein / Centraal 步行 10 分钟，或电车 2/12 路 Spui 站门口",
+    whatIsIt: "你们同事点名推荐！位于 Spui 广场的传奇多楼层独立英文书店，建筑内部以“树干柱子”装饰闻名，英文原版书、漫画、桌游 RPG 与专业书品类比赫尔辛基任何书店都丰富太多。",
+    whatWeDo: [
+      "12/27 上午 10:30 退房寄包后来这里逛 **1 小时**（如果想在 12/26 下午去也可以，12:00–18:00 营业）。",
+      "重点逛二楼的科幻奇幻区（Sci-Fi & Fantasy）、日漫英文版专区、桌游与 D&D 跑团区、以及极具幽默感的笔记本/徽章/书签周边。"
+    ],
+    recommendations: [
+      "为什么比在芬兰买香：很多小众英文独立出版物、最新硬壳艺术设定集、D&D/桌游规则书和特装版小说在赫尔辛基根本找不到。",
+      "书店自带超可爱的手写店员推荐小卡片（Staff Picks），跟着卡片挑书几乎不踩雷。"
+    ],
+    transitDetail: "就在 Spui 广场，出门 2 分钟内全是接下来的购物宝藏店！"
+  },
+  {
+    id: "shopping_spui", city: "amsterdam", day: ["day5"], category: "shopping", order: 28,
+    shortName: "Spui购物圈", iconType: "shop",
+    name: "Spui & Kalverstraat 黄金购物圈", enName: "Kalverstraat (UNIQLO / Rituals / Dille & Kamille / Bijenkorf)",
+    lat: 52.3705, lng: 4.8915, address: "Kalverstraat 11 / Spui, 1012 NX Amsterdam",
+    urgency: "free", urgencyLabel: "12/27 全城正常营业 · 圣诞后打折",
+    hours: "12/26 11:00–18:00（部分店开）；12/27 周日全城恢复正常营业（10:00–19:00/20:00）",
+    teaser: "一站扫齐芬兰没有的品牌：UNIQLO旗舰店、House of Rituals、Dille & Kamille、女王百货！",
+    transitShort: "紧挨着 ABC 美国书店，步行 1–5 分钟全覆盖",
+    whatIsIt: "阿姆斯特丹最核心的步行购物轴线，12 月 27 日圣诞假期结束，正好赶上 Boxing Day 后的冬日促销（Winter Sale）！",
+    whatWeDo: [
+      "逛完 ABC 书店顺着 Kalverstraat 步行街一路往水坝广场走，把在芬兰买不到或很贵的日常好物一次性扫齐。"
+    ],
+    recommendations: [
+      "UNIQLO Amsterdam Flagship（Kalverstraat 11）：12/26 11–18点、12/27 10–20点营业！如果米兰没买够，这里三层大店补齐（芬兰零门店）。",
+      "House of Rituals 旗舰店（Spui 10，ABC 隔壁）：荷兰国宝级香氛洗护品牌，有全球少见的定制香水吧和限定礼盒，价格比北欧便宜。",
+      "Dille & Kamille（Spui 附近）：芬兰没有的荷兰国民天然家居杂货店，木质厨具、香料、帆布包性价比爆棚。",
+      "De Bijenkorf（水坝广场旁女王百货）：高端百货，12/27 开始很多男装、设计师品牌有季末折上折。"
+    ],
+    transitDetail: "从 ABC 书店步行 1 分钟进入 Kalverstraat，一路向北 6 分钟走到水坝广场。"
+  },
+  {
+    id: "cheese_tonys", city: "amsterdam", day: ["day5"], category: "shopping", order: 29,
+    shortName: "芝士&巧克力", iconType: "cheese",
+    name: "荷兰陈年芝士 & Tony's 巧克力旗舰店", enName: "Tony's Chocolonely Super Store & Reypenaer/Henri Willig Cheese",
+    lat: 52.3746, lng: 4.8942, address: "Oudebrugsteeg 15, 1012 JN Amsterdam（近水坝广场）",
+    urgency: "free", urgencyLabel: "免费试吃 + 真空打包带上飞机",
+    hours: "通常 10:00–20:00（12/27 周日正常营业）",
+    teaser: "能带回赫尔辛基的最佳吃货手信！2年陈高达芝士 + 全口味 Tony's 巧克力 DIY！",
+    transitShort: "水坝广场往中央车站方向步行 4 分钟",
+    whatIsIt: "在芬兰超市只能买到普通黄奶酪和少数几种 Tony's 巧克力；而在阿姆市中心，你可以免费狂试几十种年份和松露芝士，还能在 Tony's 超级旗舰店买全系列限定口味。",
+    whatWeDo: [
+      "12/27 中午沿途先试吃再买！",
+      "重点买【真空包装的陈年高达芝士 Aged Gouda / Old Amsterdam】——真空硬质奶酪无需冷藏、可耐常温携带数天，完美适配当晚飞回赫尔辛基的背包！"
+    ],
+    recommendations: [
+      "奶酪店推荐：Reypenaer Tasting Room（品质更高级）或 Henri Willig（连锁店多、试吃大方、真空小块装 €10–14/块）。",
+      "Tony's Chocolonely Super Store：自带旋转巧克力墙与限定口味礼盒（约 €3.5–4/大块），非常适合带回芬兰分给实验室/办公室同事！"
+    ],
+    transitDetail: "步行 4 分钟即达阿姆斯特丹中央车站（坐 M54 回酒店取行李去机场）。"
+  },
+  {
+    id: "zeedijk", city: "amsterdam", day: ["day5"], category: "shopping", order: 30,
+    shortName: "唐人街/Patta", iconType: "shop",
+    name: "Zeedijk 唐人街 / Patta 潮牌 / 返程前大餐", enName: "Zeedijk (Chinatown / Patta / Amazing Oriental)",
+    lat: 52.3748, lng: 4.9001, address: "Zeedijk 67, 1012 AS Amsterdam",
+    urgency: "free", urgencyLabel: "12/27 返程前吃好 + 坐 M54 回酒店",
+    hours: "餐厅与亚超周日通常 11:30–22:00；Patta 潮流店通常 12:00–18:00",
+    teaser: "荷兰国潮 Patta 总部街！还有超正宗广式烧腊、泰餐和东方行大亚超，离 M54 仅 3 分钟。",
+    transitShort: "距 Nieuwmarkt 地铁站（M54）仅 2 分钟步行 → 15分钟直达酒店取行李",
+    whatIsIt: "阿姆斯特丹历史悠久的亚裔街区与潮流地标聚集地，既有荷兰街头潮牌代表 **Patta** 实体店，又有全荷兰水准数一数二的粤菜烧腊和东南亚美食。",
+    whatWeDo: [
+      "12/27 下午 14:00 左右来这里吃一顿丰盛的返程大餐（烧鸭叉烧饭、牛肉河粉或拉面），补充体力准备晚上飞回赫尔辛基。",
+      "喜欢球鞋潮牌的男生一定要进 **Patta** 逛逛（荷兰本土传奇潮牌，芬兰很难原价买到），旁边还有 **Stüssy**。",
+      "约 **15:30** 从旁边的 Nieuwmarkt 站坐地铁 M54 回 Arena Towers 酒店取行李，16:00 坐 NS 火车 15 分钟到史基浦机场赶 19:00 航班！"
+    ],
+    recommendations: [
+      "美食推荐：南记食家 Nam Kee（经典粤菜烧腊）、Bird Thai Snack Bar（老字号泰餐）、东方行 Amazing Oriental 超市。",
+      "男生潮牌购物：Patta (Zeedijk 67)、Tenue de Nîmes（重磅牛仔裤与男装）。"
+    ],
+    transitDetail: "步行 2 分钟到 Nieuwmarkt 地铁站 → M54 15 分钟到 Bijlmer ArenA → 酒店取箱 → NS 火车 15 分钟到 AMS 机场。"
+  },
+  {
+    id: "centraal_ams", city: "amsterdam", day: ["day3", "day4", "day5"], category: "airport", order: 31,
+    shortName: "阿姆中央站", iconType: "train",
+    name: "阿姆斯特丹中央车站 (Centraal)", enName: "Amsterdam Centraal",
+    lat: 52.3791, lng: 4.9003, address: "Stationsplein, 1012 AB Amsterdam",
+    urgency: "free", urgencyLabel: "酒店 M54 地铁终点站",
+    hours: "全天运行（地铁约 06:00–00:30）",
+    teaser: "酒店门口 M54 地铁直达只需 15 分钟，出站就是灯光节码头、水坝广场与唐人街。",
+    transitShort: "酒店 Bijlmer ArenA 站 → M54 地铁约 15 分钟直达（刷银行卡进出）",
+    whatIsIt: "红砖宫殿式中央车站，与灯光节游船码头、红灯区、购物街无缝连接。",
+    whatWeDo: [
+      "这三天你们进出阿姆市中心最核心的交通节点，进出站同样直接用个人信用卡/Apple Pay 刷 OVpay 闸机即可，不用特意买交通卡。"
+    ],
+    recommendations: [
+      "小技巧：如果一天坐超过 3 次市区地铁/电车，也可以考虑买 GVB 24h/48h 日票（€9.5 / €15.5），但如果靠步行+早晚两趟地铁，直接刷卡按里程扣费更划算。"
+    ],
+    transitDetail: "M54 地铁直达 Bijlmer ArenA 酒店站仅约 15 分钟。"
+  }
+];
+
+function makeArc(p1, p2, offsetLat, offsetLng, steps = 32) {
+  const midLat = (p1[0] + p2[0]) / 2 + offsetLat;
+  const midLng = (p1[1] + p2[1]) / 2 + offsetLng;
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const lat = (1 - t) * (1 - t) * p1[0] + 2 * (1 - t) * t * midLat + t * t * p2[0];
+    const lng = (1 - t) * (1 - t) * p1[1] + 2 * (1 - t) * t * midLng + t * t * p2[1];
+    pts.push([lat, lng]);
+  }
+  return { pts, mid: pts[Math.floor(steps / 2)] };
+}
+
+const arc1 = makeArc([60.3172, 24.9633], [45.6739, 9.7042], 1.2, 3.8);
+const arc2 = makeArc([45.4451, 9.2767], [52.3105, 4.7683], 1.1, -1.6);
+const arc3 = makeArc([52.3105, 4.7683], [60.3172, 24.9633], 2.2, -3.5);
+
+const ROUTES = [
+  { id: "fl1", scope: "europe", type: "flight", color: "#4F46E5", dash: "7, 7", points: arc1.pts, label: "FR3393 · 12/23 12:45→14:55 (3h10m)", labelPos: arc1.mid },
+  { id: "fl2", scope: "europe", type: "flight", color: "#C2412D", dash: "7, 7", points: arc2.pts, label: "KL1614 · 12/25 10:55→12:45 (1h50m)", labelPos: arc2.mid },
+  { id: "fl3", scope: "europe", type: "flight", color: "#0369A1", dash: "6, 8", points: arc3.pts, label: "AY1306 · 12/27 19:00→22:25 (2h25m)", labelPos: arc3.mid },
+
+  { id: "m_tr1", scope: "milan", type: "transfer", color: "#0F766E", dash: "8, 6", points: [[45.6739, 9.7042], [45.4859, 9.2043]], label: "BGY→中央车站 · 50km · 50min (€8–12/人)", labelPos: [45.582, 9.455] },
+  { id: "m_tr2", scope: "milan", type: "transfer", color: "#0F766E", dash: "5, 5", points: [[45.4859, 9.2043], [45.5295, 9.1398]], label: "中央车站→酒店 · 9km · 22min (€20–30/车)", labelPos: [45.509, 9.170] },
+  { id: "m_tr3", scope: "milan", type: "transfer-warn", color: "#DC2626", dash: "8, 6", points: [[45.5295, 9.1398], [45.4451, 9.2767]], label: "12/25早约车去LIN · 30km · 35min (€13–16/人)", labelPos: [45.492, 9.222] },
+
+  { id: "m_d1", scope: "milan", day: "day1", type: "sight", color: "#C2412D", points: [[45.4859, 9.2043], [45.4642, 9.1900], [45.4654, 9.1862], [45.4514, 9.1765]] },
+  { id: "m_d2", scope: "milan", day: "day2", type: "sight", color: "#D97706", points: [[45.5295, 9.1398], [45.4642, 9.1900], [45.4705, 9.1793], [45.4659, 9.1709], [45.4781, 9.1240], [45.4806, 9.1879], [45.4814, 9.1763]] },
+
+  { id: "a_tr1", scope: "amsterdam", type: "transfer", color: "#0F766E", dash: "8, 6", points: [[52.3105, 4.7683], [52.3106, 4.9462]], label: "AMS↔酒店 · 13km · NS直达15min (€5/人)", labelPos: [52.309, 4.857] },
+  { id: "a_tr2", scope: "amsterdam", type: "transfer", color: "#0F766E", dash: "5, 5", points: [[52.3106, 4.9462], [52.3791, 4.9003]], label: "M54进城 · 15min直达中心", labelPos: [52.345, 4.926] },
+
+  { id: "a_d3", scope: "amsterdam", day: "day3", type: "sight", color: "#D97706", points: [[52.3106, 4.9462], [52.3584, 4.8811], [52.3578, 4.8828], [52.3770, 4.8975], [52.3694, 4.8919]] },
+  { id: "a_d4", scope: "amsterdam", day: "day4", type: "sight", color: "#2563EB", points: [[52.3144, 4.9419], [52.3660, 4.9125], [52.3600, 4.8852], [52.3579, 4.8918], [52.3702, 4.8837], [52.3638, 4.8825], [52.3669, 4.8682], [52.3743, 4.8993]] },
+  { id: "a_d5", scope: "amsterdam", day: "day5", type: "sight", color: "#059669", points: [[52.3688, 4.8891], [52.3705, 4.8915], [52.3746, 4.8942], [52.3748, 4.9001], [52.3791, 4.9003]] }
+];
+
+const BOOKING_CHECKLIST = [
+  { id: "bk_vangogh", tier: "now", title: "梵高博物馆 Van Gogh Museum（12/25 下午场）", placeId: "vangogh", deadline: "今天（12/9）立刻查票", price: "~€22 / 人", desc: "强制官网按时段预约，现场不卖票且城市卡无效！目标抢 12/25 15:00 或 15:30 场次；若当天售罄，立刻看 12/26 或 12/27 并调整行程。", url: "https://www.vangoghmuseum.nl/en/visit/tickets-and-ticket-prices" },
+  { id: "bk_xmas_dinner", tier: "now", title: "12/25 圣诞夜阿姆晚餐（印尼米饭桌 Rijsttafel 4人桌）", placeId: "rijsttafel", deadline: "今天–明天尽早订桌", price: "约 €38–50 / 人", desc: "12月25日阿姆市区不订位极难找到 4 人桌！优先查 Kantjil & de Tijger、Sampurna、Blauw 或 Tempo Doeloe 官网。", url: "https://www.kantjil.nl/" },
+  { id: "bk_last_supper", tier: "now", title: "【可选冲刺】达·芬奇《最后的晚餐》（12/23晚或12/24上午）", placeId: "last_supper", deadline: "12/16（下周三）赫尔辛基时间 13:00 抢最后余票", price: "~€15 / 人", desc: "官方每周三意大利中午 12:00（芬兰 13:00）放下一周余票。实名制+提前30分钟核验护照，抢不到就跳过。", url: "https://cenacolovinciano.org/" },
+  { id: "bk_micropia", tier: "week", title: "ARTIS-Micropia 微生物博物馆（12/26 上午）", placeId: "micropia", deadline: "本周订好时段票", price: "~€18–22 / 人", desc: "同事强烈推荐！12/26 节礼日开放（约 09:00/10:00–17:00），提前官网买比现场更便宜且保证入场。", url: "https://www.artis.nl/en/artis-micropia" },
+  { id: "bk_light_cruise", tier: "week", title: "阿姆斯特丹灯光节运河游船（12/25 约 18:15 场）", placeId: "light_festival", deadline: "本周锁定暖气全景船", price: "约 €25–32 / 人", desc: "圣诞夜黄金时段游船很抢手，务必选【有暖气+玻璃顶+含酒水/热饮】的船只。", url: "https://amsterdamlightfestival.com/" },
+  { id: "bk_duomo", tier: "week", title: "米兰大教堂登顶套票 Duomo Rooftop（12/24 上午）", placeId: "duomo", deadline: "本周内官网预订", price: "楼梯约€16 / 电梯约€26", desc: "强烈建议登顶！平安夜上午光线好，选电梯或楼梯 Rooftop Pass，省去现场排队。", url: "https://www.duomomilano.it/" },
+  { id: "bk_rijks", tier: "week", title: "荷兰国家博物馆 Rijksmuseum（12/26 下午）", placeId: "rijksmuseum", deadline: "本周预约时段", price: "约 €22.50 / 人", desc: "全年无休（12/25–26 照常开），但强制线上预约入场时间，现场票经常在上午售罄。", url: "https://www.rijksmuseum.nl/en/tickets" },
+  { id: "bk_heineken", tier: "week", title: "喜力啤酒体验馆 Heineken Experience（12/26 下午）", placeId: "heineken", deadline: "本周预订下午场", price: "约 €23–25 / 人", desc: "节礼日周末下午与傍晚场次很快卖光，提前网购含 2 杯生啤门票直接进。", url: "https://www.heinekenexperience.com/" },
+  { id: "bk_stadiums", tier: "week", title: "【球迷选订】圣西罗球场（12/24） & 克鲁伊夫球场（12/26）", placeId: "sansiro", deadline: "本周核对节日开放表并下单", price: "约 €20–35 / 人", desc: "克鲁伊夫球场就在酒店隔壁且强制无现金官网预约；圣西罗注意查 12/24 平安夜提前闭馆时间。", url: "https://www.johancruijffarena.nl/en/stadium-tours" },
+  { id: "bk_taxi_lin", tier: "week", title: "12/25 早上 08:00 酒店 → LIN 机场预约用车", placeId: "lin", deadline: "12/23 入住时联系前台或 App 预约", price: "€50–65 / 车（人均 €13–16）", desc: "圣诞节早上米兰公交缩减，4个人直接约大车（XL）35分钟直达机场最稳。", url: "https://www.apptaxi.it/" }
+];
+
+const SHOPPING_DATA = [
+  {
+    category: "芬兰零门店 / 稀缺必逛", badge: "赫尔辛基党专属", color: "var(--hel)",
+    items: [
+      { title: "UNIQLO 优衣库（米兰 Cordusio / 阿姆 Kalverstraat 11）", why: "芬兰至今一家优衣库都没有！米兰店是百年银行建筑改装超好看；阿姆店 12/26(11-18) 和 12/27(10-20) 都开门，补冬装内搭、轻羽绒、摇粒绒或联名 UT 很值。" },
+      { title: "The American Book Center (ABC 美国书店 · 阿姆 Spui 12)", why: "芬兰书店英文原版书少且贵！这里三层楼全是英文小说、硬核科幻奇幻、日漫英文版、极客工具书、桌游与 D&D 跑团周边，完全是文化绿洲。" },
+      { title: "Dille & Kamille（阿姆 Spui 周边）", why: "芬兰没有的荷兰国民自然风生活杂货店！天然木质厨房用品、优质帆布袋、香料花草茶、香薰，买回来提升出租屋/宿舍生活幸福感，价格亲民。" },
+      { title: "Patta & 阿姆本土潮牌（Zeedijk 67）", why: "享誉全球的荷兰街头潮牌 Patta 本土旗舰店，联名款在芬兰买不到，适合喜欢卫衣球鞋的男生。" }
+    ]
+  },
+  {
+    category: "比芬兰省 50% / 品质吊打", badge: "省钱又体面", color: "var(--ok)",
+    items: [
+      { title: "意大利食材（Eataly Milano Smeraldo & 华人街亚超）", why: "同样一罐松露酱、陈年巴萨米克黑醋、帕玛森干酪或 Illy 咖啡豆，米兰价格几乎是赫尔辛基的一半且风味正宗得多！Kathay 亚超的亚洲调料零食也比芬兰丰富便宜。" },
+      { title: "陈年高达芝士（Aged Gouda · 真空免冷藏）", why: "芬兰超市奶酪种类有限且贵。阿姆 Henri Willig 或 Reypenaer 专卖店免费试吃到饱，买真空包装的陈年高达/黑松露/烟熏奶酪（€10-14/块），常温带回芬兰完全没问题！" },
+      { title: "Tony's Chocolonely 超级旗舰店（阿姆水坝广场旁）", why: "芬兰超市只有寥寥几种经典口味。阿姆旗舰店有几十种限定口味、DIY 组合和圣诞礼盒（约 €3.5-4/板），买回去送同学/同事极体面。" },
+      { title: "House of Rituals 旗舰店（阿姆 Spui，ABC 隔壁）", why: "荷兰国宝品牌，旗舰店才有海量香氛定制、车内香薰、大号礼盒和欧洲原价优势，送女友/家人或自己用香薰很棒。" },
+      { title: "意大利药妆与皮具（Brera / SMN 百年修道院）", why: "Santa Maria Novella 百年香氛、Marvis 牙膏（意大利本地 €3-4 一支，北欧翻倍）、以及米兰本土小众皮具钱包/皮带。" }
+    ]
+  },
+  {
+    category: "极客与男生态度纪念品", badge: "不落俗套", color: "var(--milan)",
+    items: [
+      { title: "ARTIS-Micropia 极客微生物周边", why: "巨型细菌/病毒毛绒玩偶（比如大肠杆菌、噬菌体、青霉素）、实验室风格玻璃杯、微观图鉴画册，理工男摆在办公桌或工位上回头率 100%。" },
+      { title: "球场周边（San Siro / Ajax 克鲁伊夫球场）", why: "阿贾克斯和米兰双雄的复古球衣、围巾、水杯与训练服，比网购多了现场朝圣纪念意义。" },
+      { title: "梵高博物馆 & 国家博物馆衍生品", why: "高质量画册、质感超好的《杏花》托特包、米菲兔（Miffy）穿《倒牛奶的女佣》联名玩偶（送朋友女生绝对好评）。" },
+      { title: "Bialetti 摩卡壶 & 意式咖啡豆（米兰）", why: "芬兰冬天漫长，带一个意大利原产经典八角摩卡壶 + 本土咖啡粉回去，每天早上自己煮意式咖啡成本极低。" }
+    ]
+  }
+];
+
+// ==================== 3. STATE & HELPERS ====================
+let map, activeBaseLayer;
+let baseLayers = {};
+let markersMap = {};
+let routeLayerGroup = null;
+let markerLayerGroup = null;
+let currentScope = "europe";
+let currentFilter = "all";
+let currentDetailId = null;
+let currentEditorialTab = "booking";
+let hoverCloseTimer = null;
+let dockCollapsed = false;
+
+const prefersReducedMotion = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function animMotion(target, vars) {
+  if (typeof gsap !== "undefined" && !prefersReducedMotion) gsap.to(target, vars);
+}
+function animFromTo(target, fromVars, toVars) {
+  if (typeof gsap !== "undefined" && !prefersReducedMotion) gsap.fromTo(target, fromVars, toVars);
+}
+
+function getBookingState() {
+  try { return JSON.parse(localStorage.getItem("xmas_trip_2026_bookings") || "{}"); } catch (e) { return {}; }
+}
+function saveBookingState(state) {
+  try { localStorage.setItem("xmas_trip_2026_bookings", JSON.stringify(state)); } catch (e) {}
+}
+
+function seqNum(p) { return p.order === 0 ? "起" : String(p.order); }
+function seqPrefix(p) { return p.order === 0 ? "起·" : `#${p.order} `; }
+
+function getUrgencyBadge(u, label) {
+  if (u === "now") return `<span class="badge badge-now">${label || "立刻抢票"}</span>`;
+  if (u === "week") return `<span class="badge badge-week">${label || "本周预约"}</span>`;
+  return `<span class="badge badge-free">${label || "免预约"}</span>`;
+}
+function getCityBadge(city) {
+  if (city === "milan") return `<span class="badge badge-milan">米兰</span>`;
+  if (city === "amsterdam") return `<span class="badge badge-ams">阿姆</span>`;
+  return `<span class="badge badge-hel">赫尔辛基</span>`;
+}
+function getDayLabel(days) {
+  const mapNames = { day1: "D1 12/23", day2: "D2 12/24", day3: "D3 12/25", day4: "D4 12/26", day5: "D5 12/27" };
+  return days.map(d => mapNames[d] || d).join(" / ");
+}
+function getFilteredPlaces() {
+  return PLACES.filter(p => {
+    if (currentFilter === "all") return true;
+    if (currentFilter === "booking") return p.urgency === "now" || p.urgency === "week";
+    if (currentFilter === "shopping") return p.category === "shopping";
+    if (currentFilter === "transit") return p.category === "airport" || p.category === "hotel";
+    return p.day.includes(currentFilter);
+  });
+}
+
+// ==================== 4. MAP INIT & GOOGLE RETINA TILES ====================
+function initMap() {
+  if (typeof L === "undefined") {
+    document.getElementById("offline-banner").style.display = "block";
+    return;
+  }
+  map = L.map("trip-map", {
+    center: [53.0, 14.5],
+    zoom: 5,
+    zoomControl: false
+  });
+
+  const googleStreets = L.tileLayer("https://{s}.google.com/vt/lyrs=m&hl=zh-CN&scale=2&x={x}&y={y}&z={z}", {
+    subdomains: ["mt0", "mt1", "mt2", "mt3"],
+    maxZoom: 20,
+    attribution: "&copy; Google Maps"
+  });
+
+  const googleSat = L.tileLayer("https://{s}.google.com/vt/lyrs=y&hl=zh-CN&scale=2&x={x}&y={y}&z={z}", {
+    subdomains: ["mt0", "mt1", "mt2", "mt3"],
+    maxZoom: 20,
+    attribution: "&copy; Google Maps"
+  });
+
+  const esriTopo = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19,
+    attribution: "&copy; Esri"
+  });
+
+  baseLayers = { google: googleStreets, satellite: googleSat, topo: esriTopo };
+  activeBaseLayer = googleStreets.addTo(map);
+
+  let errCount = 0;
+  googleStreets.on("tileerror", () => {
+    errCount++;
+    if (errCount >= 3 && activeBaseLayer === googleStreets) {
+      switchBaseLayer("topo");
+      document.getElementById("offline-banner").style.display = "block";
+    }
+  });
+
+  routeLayerGroup = L.layerGroup().addTo(map);
+  markerLayerGroup = L.layerGroup().addTo(map);
+
+  renderContextNav();
+  renderMapAndDock();
+  fitScope("europe", true);
+}
+
+function switchBaseLayer(key) {
+  if (!map || !baseLayers[key]) return;
+  if (activeBaseLayer) map.removeLayer(activeBaseLayer);
+  activeBaseLayer = baseLayers[key].addTo(map);
+  document.querySelectorAll(".layer-btn").forEach(b => b.classList.toggle("active", b.dataset.layer === key));
+}
+
+// ==================== 5. CUSTOM ILLUSTRATED LANDMARK PINS ====================
+function createPinIcon(place) {
+  const urgencyCls = place.id === "hel" ? "u-hel" : place.urgency === "now" ? "u-now" : place.urgency === "week" ? "u-week" : "";
+  const hotelCls = place.category === "hotel" ? "is-hotel" : "";
+  const svg = LANDMARK_SVGS[place.iconType] || LANDMARK_SVGS.museum;
+
+  return L.divIcon({
+    className: "landmark-pin-wrap",
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
+    popupAnchor: [0, -24],
+    html: `
+      <div class="landmark-pin" title="${seqPrefix(place)}${place.name}">
+        <div class="pin-squircle ${urgencyCls} ${hotelCls}">
+          ${svg}
+          <span class="pin-num-badge ${urgencyCls}">${seqNum(place)}</span>
+        </div>
+        <div class="pin-label">${place.shortName}</div>
+      </div>
+    `
+  });
+}
+
+function buildPopupHtml(p) {
+  const accentColor = p.city === "europe" ? "var(--hel)" : p.city === "milan" ? "var(--milan)" : "var(--ams)";
+  return `
+    <div class="popup-accent-bar" style="background:${accentColor}"></div>
+    <div class="popup-card" data-place-id="${p.id}">
+      <div class="popup-header">
+        ${getCityBadge(p.city)}
+        <span class="badge badge-day">${getDayLabel(p.day)}</span>
+        ${p.isColleaguePick ? `<span class="badge badge-colleague">同事力荐</span>` : ""}
+        ${getUrgencyBadge(p.urgency, p.urgencyLabel)}
+      </div>
+      <div class="popup-title">${seqPrefix(p)}${p.name}</div>
+      <div class="popup-sub">${p.enName}</div>
+      <div class="popup-teaser">${p.teaser}</div>
+      <div class="popup-transit">${p.transitShort}</div>
+      <button class="popup-btn" onclick="openDetail('${p.id}')">查看详细攻略（干嘛/推荐/交通） →</button>
+    </div>
+  `;
+}
+
+function renderContextNav() {
+  const pill = document.getElementById("context-pill");
+  if (currentScope === "europe") {
+    pill.innerHTML = `
+      <div class="ctx-info">
+        <span class="ctx-dot"></span>
+        <span>赫尔辛基往返全景 · 点击下方米兰或阿姆气泡进入城市路线</span>
+      </div>
+    `;
+  } else if (currentScope === "milan") {
+    pill.innerHTML = `
+      <button class="ctx-btn-primary" onclick="switchScope('europe')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span>返回欧洲全景</span>
+      </button>
+      <button class="ctx-btn-ghost" onclick="fitScope('milan', false)">重置米兰视野</button>
+      <button class="ctx-btn-ghost" onclick="switchScope('amsterdam')">切到阿姆 →</button>
+    `;
+  } else {
+    pill.innerHTML = `
+      <button class="ctx-btn-primary" onclick="switchScope('europe')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span>返回欧洲全景</span>
+      </button>
+      <button class="ctx-btn-ghost" onclick="fitScope('amsterdam', false)">重置阿姆视野</button>
+      <button class="ctx-btn-ghost" onclick="switchScope('milan')">← 切到米兰</button>
+    `;
+  }
+}
+
+function renderMapAndDock() {
+  const list = getFilteredPlaces();
+  renderDockList(list);
+
+  if (!map) return;
+  markerLayerGroup.clearLayers();
+  routeLayerGroup.clearLayers();
+  markersMap = {};
+
+  ROUTES.forEach(r => {
+    if (r.scope !== currentScope) return;
+    if (r.day && ["day1","day2","day3","day4","day5"].includes(currentFilter) && r.day !== currentFilter) return;
+
+    // White halo casing beneath every route for razor-sharp Google Maps visibility
+    L.polyline(r.points, {
+      color: "#FFFFFF",
+      weight: r.type === "flight" ? 5.2 : 6.5,
+      opacity: 0.9,
+      dashArray: r.dash || null
+    }).addTo(routeLayerGroup);
+
+    const poly = L.polyline(r.points, {
+      color: r.color,
+      weight: r.type.startsWith("transfer") ? 3.8 : r.type === "flight" ? 2.8 : 3.4,
+      opacity: 0.94,
+      dashArray: r.dash || null,
+      className: r.type === "flight" ? "flight-arc-anim" : ""
+    }).addTo(routeLayerGroup);
+
+    if (r.label && r.labelPos) {
+      const pillClass = r.type === "flight" ? "flight-pill" : r.type === "transfer-warn" ? "warn-pill" : "";
+      L.marker(r.labelPos, {
+        interactive: false,
+        icon: L.divIcon({
+          className: "route-pill-icon",
+          iconSize: [0, 0],
+          html: `<div class="route-pill ${pillClass}">${r.label}</div>`
+        })
+      }).addTo(routeLayerGroup);
+    } else if (r.day) {
+      poly.bindTooltip(`${getDayLabel([r.day])} 游览路线`, { sticky: true });
+    }
+  });
+
+  if (currentScope === "europe") {
+    const hubs = [
+      { name: "起 · 赫尔辛基出发/返程 (HEL)", cls: "hub-hel", lat: 60.3172, lng: 24.9633, action: () => openDetail("hel") },
+      { name: "1 · 米兰 #1–#12（点击放大城市路线 →）", cls: "hub-milan", lat: 45.4642, lng: 9.1900, action: () => switchScope("milan") },
+      { name: "2 · 阿姆斯特丹 #13–#31（点击放大城市路线 →）", cls: "hub-ams", lat: 52.3680, lng: 4.9000, action: () => switchScope("amsterdam") }
+    ];
+    hubs.forEach(h => {
+      const m = L.marker([h.lat, h.lng], {
+        icon: L.divIcon({
+          className: "route-pill-icon",
+          iconSize: [0, 0],
+          html: `<div class="hub-pill ${h.cls}">${h.name}</div>`
+        })
+      }).addTo(routeLayerGroup);
+      m.on("click", h.action);
+    });
+    return;
+  }
+
+  list.forEach(p => {
+    if (currentScope === "milan" && p.city !== "milan") return;
+    if (currentScope === "amsterdam" && p.city !== "amsterdam") return;
+    attachMarker(p);
+  });
+}
+
+function attachMarker(place) {
+  const marker = L.marker([place.lat, place.lng], { icon: createPinIcon(place) }).addTo(markerLayerGroup);
+  marker.bindPopup(buildPopupHtml(place), {
+    closeButton: false,
+    autoPan: false,
+    offset: [0, -2]
+  });
+
+  marker.on("mouseover", () => {
+    clearTimeout(hoverCloseTimer);
+    marker.setZIndexOffset(1000);
+    marker.openPopup();
+    highlightDockCard(place.id);
+  });
+  marker.on("mouseout", () => {
+    marker.setZIndexOffset(0);
+    hoverCloseTimer = setTimeout(() => marker.closePopup(), 240);
+  });
+  marker.on("popupopen", (e) => {
+    const el = e.popup.getElement();
+    if (el) {
+      el.addEventListener("mouseenter", () => clearTimeout(hoverCloseTimer));
+      el.addEventListener("mouseleave", () => {
+        hoverCloseTimer = setTimeout(() => marker.closePopup(), 220);
+      });
+    }
+  });
+
+  marker.on("click", () => {
+    openDetail(place.id, true);
+  });
+  markersMap[place.id] = marker;
+}
+
+function highlightDockCard(id) {
+  document.querySelectorAll(".stop-card.is-active").forEach(el => el.classList.remove("is-active"));
+  const card = document.querySelector(`.stop-card[data-id="${id}"]`);
+  if (card) card.classList.add("is-active");
+}
+
+function renderDockList(list) {
+  const container = document.getElementById("dock-list");
+  if (!list.length) {
+    container.innerHTML = `<div style="padding:28px;text-align:center;color:var(--ink-3);font-size:13px;">当前筛选下暂无站点，点击“全部”恢复。</div>`;
+    return;
+  }
+
+  const eurItems = list.filter(p => p.city === "europe");
+  const milanItems = list.filter(p => p.city === "milan");
+  const amsItems = list.filter(p => p.city === "amsterdam");
+
+  const renderGroup = (title, dotColor, items) => {
+    if (!items.length) return "";
+    return `
+      <div class="group-divider"><span><span class="group-dot" style="background:${dotColor}"></span>${title}</span><span>${items.length} 站</span></div>
+      ${items.map(renderStopCard).join("")}
+    `;
+  };
+
+  container.innerHTML =
+    renderGroup("赫尔辛基出发与返程起点", "var(--hel)", eurItems) +
+    renderGroup("米兰段（12/23 午 – 12/25 早）", "var(--milan)", milanItems) +
+    renderGroup("阿姆斯特丹段（12/25 午 – 12/27 晚）", "var(--ams)", amsItems);
+
+  if (typeof gsap !== "undefined" && !prefersReducedMotion) {
+    gsap.fromTo(container.querySelectorAll(".stop-card"),
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.3, stagger: 0.018, ease: "power3.out", clearProps: "transform" }
+    );
+  }
+
+  container.querySelectorAll(".stop-card").forEach(card => {
+    const id = card.dataset.id;
+    card.addEventListener("mouseenter", () => {
+      const m = markersMap[id];
+      if (m) { clearTimeout(hoverCloseTimer); m.setZIndexOffset(1000); m.openPopup(); }
+    });
+    card.addEventListener("mouseleave", () => {
+      const m = markersMap[id];
+      if (m) { m.setZIndexOffset(0); hoverCloseTimer = setTimeout(() => m.closePopup(), 220); }
+    });
+    card.addEventListener("click", () => openDetail(id, true));
+  });
+}
+
+function renderStopCard(p) {
+  const uCls = p.id === "hel" ? "u-hel" : p.urgency === "now" ? "u-now" : p.urgency === "week" ? "u-week" : "";
+  const svg = LANDMARK_SVGS[p.iconType] || LANDMARK_SVGS.museum;
+  let badge = "";
+  if (p.urgency === "now" || p.urgency === "week") badge = getUrgencyBadge(p.urgency, p.urgencyLabel);
+  else if (p.isColleaguePick) badge = `<span class="badge badge-colleague">同事力荐</span>`;
+
+  return `
+    <div class="stop-card" data-id="${p.id}">
+      <div class="stop-thumb">
+        ${svg}
+        <span class="stop-seq-mini ${uCls}">${seqNum(p)}</span>
+      </div>
+      <div class="stop-body">
+        <div class="stop-meta-top">
+          <span class="stop-day">${getDayLabel(p.day)}</span>
+          ${badge}
+        </div>
+        <div class="stop-title">${p.name}</div>
+        <div class="stop-teaser">${p.teaser}</div>
+      </div>
+    </div>
+  `;
+}
+
+function switchScope(scope) {
+  currentScope = scope;
+  document.querySelectorAll(".scope-chip").forEach(c => c.classList.toggle("active", c.dataset.scope === scope));
+  renderContextNav();
+  renderMapAndDock();
+  fitScope(scope, false);
+}
+
+function fitScope(scope, instant) {
+  if (!map) return;
+  let bounds;
+  if (scope === "europe") {
+    bounds = L.latLngBounds([[44.8, 3.8], [61.2, 26.2]]);
+  } else if (scope === "milan") {
+    bounds = L.latLngBounds(PLACES.filter(p => p.city === "milan").map(p => [p.lat, p.lng]));
+  } else {
+    bounds = L.latLngBounds(PLACES.filter(p => p.city === "amsterdam").map(p => [p.lat, p.lng]));
+  }
+  const opts = { paddingTopLeft: [dockCollapsed ? 40 : 400, 74], paddingBottomRight: [40, 40] };
+  if (instant) map.fitBounds(bounds, opts);
+  else map.flyToBounds(bounds, { ...opts, duration: 0.72 });
+}
+
+// ==================== 6. RIGHT SLIDE-OVER DETAIL SHEET ====================
+function openDetail(id, flyCamera = true) {
+  const p = PLACES.find(x => x.id === id);
+  if (!p) return;
+  currentDetailId = id;
+  highlightDockCard(id);
+
+  // Sync city scope & fly map smoothly if requested
+  if (flyCamera && map) {
+    const targetScope = p.city === "europe" ? "europe" : p.city;
+    if (currentScope !== targetScope) {
+      currentScope = targetScope;
+      document.querySelectorAll(".scope-chip").forEach(c => c.classList.toggle("active", c.dataset.scope === currentScope));
+      renderContextNav();
+      renderMapAndDock();
+    }
+    const z = p.city === "europe" ? 6 : 15;
+    map.flyTo([p.lat, p.lng], z, { duration: 0.68 });
+  }
+
+  const hero = document.getElementById("detail-hero");
+  hero.className = `detail-hero city-${p.city}`;
+  const svg = LANDMARK_SVGS[p.iconType] || LANDMARK_SVGS.museum;
+
+  document.getElementById("detail-hero-inner").innerHTML = `
+    <div class="detail-hero-head">
+      <div class="detail-landmark-box">${svg}</div>
+      <div>
+        <h1 class="detail-title">${seqPrefix(p)}${p.name}</h1>
+        <div class="detail-subtitle">${p.enName}</div>
+      </div>
+    </div>
+    <div class="detail-tag-row">
+      ${getCityBadge(p.city)}
+      <span class="badge badge-day">${getDayLabel(p.day)}</span>
+      ${p.isColleaguePick ? `<span class="badge badge-colleague">同事力荐</span>` : ""}
+      ${getUrgencyBadge(p.urgency, p.urgencyLabel)}
+    </div>
+  `;
+
+  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.enName + " " + p.address)}`;
+  let bookingHtml = "";
+  if (p.urgency === "now" || p.urgency === "week") {
+    const cls = p.urgency === "now" ? "now" : "week";
+    bookingHtml = `
+      <div class="booking-alert-box ${cls}">
+        <div class="booking-alert-title">
+          <span>预约与圣诞高亮：${p.urgencyLabel}</span>
+          ${p.bookingUrl ? `<a class="official-btn" href="${p.bookingUrl}" target="_blank" rel="noopener">打开官网预约 ↗</a>` : ""}
+        </div>
+        <div style="font-size:12.5px;line-height:1.55;">
+          <strong>截止/建议时间：</strong>${p.bookingDeadline || "尽快确认"}<br/>
+          <strong>圣诞营业时间：</strong>${p.hours}
+        </div>
+      </div>
+    `;
+  } else {
+    bookingHtml = `
+      <div class="booking-alert-box free">
+        <div class="booking-alert-title"><span>${p.urgencyLabel}</span></div>
+        <div style="font-size:12.5px;"><strong>营业/运行参考：</strong>${p.hours}</div>
+      </div>
+    `;
+  }
+
+  document.getElementById("detail-body").innerHTML = `
+    <div class="detail-meta-strip">
+      <span><strong>地址：</strong>${p.address}</span>
+      <button class="pill-btn" onclick="copyText('${p.address.replace(/'/g, "\\'")}', this)">复制地址</button>
+      <a class="pill-btn" href="${googleMapsUrl}" target="_blank" rel="noopener">Google Maps ↗</a>
+    </div>
+    ${bookingHtml}
+    <div class="detail-section">
+      <h4>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        这是什么地方
+      </h4>
+      <p>${p.whatIsIt}</p>
+    </div>
+    <div class="detail-section">
+      <h4>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+        我们四个人要干嘛
+      </h4>
+      <ul>${p.whatWeDo.map(i => `<li>${i}</li>`).join("")}</ul>
+    </div>
+    <div class="detail-section">
+      <h4>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        推荐体验 / 必吃 / 必买 / 避坑
+      </h4>
+      <ul>${p.recommendations.map(i => `<li>${i}</li>`).join("")}</ul>
+    </div>
+    <div class="detail-section">
+      <h4>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20l2-4M17 20l-2-4"/></svg>
+        交通与距离
+      </h4>
+      <p>${p.transitDetail}</p>
+    </div>
+  `;
+
+  const sheet = document.getElementById("detail-sheet");
+  const wasOpen = sheet.classList.contains("open");
+  sheet.classList.add("open");
+  if (!wasOpen) {
+    animFromTo(sheet, { x: 42, opacity: 0 }, { x: 0, opacity: 1, duration: 0.34, ease: "power3.out" });
+  }
+}
+
+function closeDetail() {
+  const sheet = document.getElementById("detail-sheet");
+  if (!sheet.classList.contains("open")) return;
+  if (typeof gsap !== "undefined" && !prefersReducedMotion) {
+    gsap.to(sheet, { x: 32, opacity: 0, duration: 0.22, ease: "power2.in", onComplete: () => {
+      sheet.classList.remove("open");
+      gsap.set(sheet, { clearProps: "transform,opacity" });
+    }});
+  } else {
+    sheet.classList.remove("open");
+  }
+}
+
+function navigateDetail(dir) {
+  const idx = PLACES.findIndex(p => p.id === currentDetailId);
+  if (idx === -1) return;
+  const nextIdx = (idx + dir + PLACES.length) % PLACES.length;
+  openDetail(PLACES[nextIdx].id, true);
+}
+
+function copyText(txt, btn) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(() => {
+      const old = btn.textContent;
+      btn.textContent = "已复制";
+      setTimeout(() => btn.textContent = old, 1400);
+    });
+  }
+}
+
+// ==================== 7. EDITORIAL OVERLAY SHEETS (BOOKING / SHOPPING / LOGISTICS) ====================
+function openEditorialSheet(tabKey) {
+  currentEditorialTab = tabKey;
+  document.querySelectorAll(".seg-btn[data-sheet]").forEach(b => b.classList.toggle("active", b.dataset.sheet === tabKey));
+  document.querySelectorAll(".seg-btn[data-esheet]").forEach(b => b.classList.toggle("active", b.dataset.esheet === tabKey));
+
+  const scroll = document.getElementById("editorial-scroll");
+  if (tabKey === "booking") scroll.innerHTML = buildBookingHtml();
+  else if (tabKey === "shopping") scroll.innerHTML = buildShoppingHtml();
+  else scroll.innerHTML = buildLogisticsHtml();
+
+  const backdrop = document.getElementById("editorial-backdrop");
+  const modal = document.getElementById("editorial-modal");
+  if (!backdrop.classList.contains("open")) {
+    backdrop.classList.add("open");
+    animFromTo(modal, { y: 20, opacity: 0, scale: 0.985 }, { y: 0, opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" });
+  }
+}
+
+function closeEditorialSheet() {
+  const backdrop = document.getElementById("editorial-backdrop");
+  if (!backdrop.classList.contains("open")) return;
+  backdrop.classList.remove("open");
+  document.querySelectorAll(".seg-btn[data-sheet]").forEach(b => b.classList.toggle("active", b.dataset.sheet === "map"));
+}
+
+function updatePendingBadge() {
+  const state = getBookingState();
+  const pending = BOOKING_CHECKLIST.filter(item => !state[item.id]).length;
+  document.getElementById("pending-count").textContent = pending;
+}
+
+function buildBookingHtml() {
+  const state = getBookingState();
+  const doneCount = BOOKING_CHECKLIST.filter(item => !!state[item.id]).length;
+  const totalCount = BOOKING_CHECKLIST.length;
+  const pct = Math.round((doneCount / totalCount) * 100);
+
+  const nowItems = BOOKING_CHECKLIST.filter(i => i.tier === "now");
+  const weekItems = BOOKING_CHECKLIST.filter(i => i.tier === "week");
+
+  const renderGroup = (title, items, badgeCls) => `
+    <div style="margin-bottom:22px;">
+      <div style="font-size:15px;font-weight:800;margin-bottom:10px;">${title}</div>
+      ${items.map(item => {
+        const checked = !!state[item.id];
+        return `
+          <div class="check-item ${checked ? "done" : ""}">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${item.id}', this.checked)" />
+            <div style="flex:1;">
+              <div class="check-title">
+                <span>${item.title}</span>
+                <span class="badge ${badgeCls}">${item.deadline}</span>
+                <span class="badge badge-day">${item.price}</span>
+              </div>
+              <div class="check-desc">${item.desc}</div>
+              <div class="check-actions">
+                <a class="official-btn" href="${item.url}" target="_blank" rel="noopener">官网订票/订桌 ↗</a>
+                <button class="pill-btn" onclick="closeEditorialSheet(); openDetail('${item.placeId}', true);">看地图与详情</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+
+  return `
+    <div class="section-hero">
+      <h2>预约抢票与订桌作战看板（12月9日更新）</h2>
+      <p>今天距离 12 月 23 日从赫尔辛基出发只剩整整 <strong>2 周</strong>，勾选状态会自动保存在本地浏览器，4 个人可以分工认领直接搞定。</p>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">当前筹备进度：已完成 ${doneCount} / ${totalCount} 项（${pct}%）</div>
+    </div>
+    ${renderGroup("第一梯队：今天/这两天必须立刻下手（不抢就没了）", nowItems, "badge-now")}
+    ${renderGroup("第二梯队：本周定好大家意愿就下单（选好时段不排队）", weekItems, "badge-week")}
+    <div class="info-card">
+      <h3>关于《安妮之家 Anne Frank House》的说明</h3>
+      <p>安妮之家门票提前 6 周放票，圣诞周目前通常已售罄；<strong>千万不要在街头或第三方买“步行团门票”</strong>（任何外部导览都不含入内资格）。这次有梵高、国家馆、Micropia 和 ABC 书店已经非常充实。</p>
+    </div>
+  `;
+}
+
+function toggleCheck(id, val) {
+  const s = getBookingState();
+  s[id] = val;
+  saveBookingState(s);
+  updatePendingBadge();
+  if (currentEditorialTab === "booking") {
+    document.getElementById("editorial-scroll").innerHTML = buildBookingHtml();
+  }
+}
+
+function buildShoppingHtml() {
+  const blocks = SHOPPING_DATA.map(sec => `
+    <div style="margin-bottom:22px;">
+      <h3 style="font-size:16px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px;">
+        <span>${sec.category}</span>
+        <span class="badge" style="background:${sec.color};color:#fff;">${sec.badge}</span>
+      </h3>
+      <div class="grid-2">
+        ${sec.items.map(it => `<div class="info-card"><h3>${it.title}</h3><p>${it.why}</p></div>`).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  return `
+    <div class="section-hero">
+      <h2>赫尔辛基生活党专属扫货指南</h2>
+      <p>精选「芬兰根本没有门店」、「比芬兰便宜一半且品种吊打」、以及「男生态度伴手礼」，帮你们精准把行李箱空间花在刀刃上。</p>
+    </div>
+    ${blocks}
+    <div class="info-card" style="border-left:4px solid var(--urgent);">
+      <h3>航空行李携带实操红线（别在机场被扔掉！）</h3>
+      <ul>
+        <li><strong>如果没买托运行李（只有手提登机箱/背包）：</strong>意大利买的黑松露酱、橄榄油、果酱、香水、酒水只要单瓶容器<strong>超过 100ml</strong>，过安检都会被没收！记住：酱料买 90g 小罐装，或者买干货（干意面、咖啡豆、帕玛森真空干酪、巧克力、衣服、书籍、Micropia 玩偶）。</li>
+        <li><strong>想买红酒或大瓶液体：</strong>要么加一件 20kg 托运行李大家拼箱；要么只在<strong>阿姆斯特丹史基浦机场过了安检之后的免税店</strong>买酒和奶酪（密封免税袋可直接带上回赫尔辛基的飞机）。</li>
+        <li><strong>12/27 是周日且圣诞结束：</strong>阿姆斯特丹市区商店全部正常营业且常有季末折扣，把大部分重物买买买留在 12/27 上午最轻松。</li>
+      </ul>
+    </div>
+  `;
+}
+
+function buildLogisticsHtml() {
+  return `
+    <div class="section-hero">
+      <h2>航班、机场酒店接驳 & 圣诞营业避坑总表</h2>
+      <p>一张表看清从赫尔辛基往返的 3 段航班、4 次机场↔酒店交通费用对比（按 4 人分摊计算），以及 12/24–27 每一天的营业雷区。</p>
+    </div>
+    <h3 style="font-size:15.5px;font-weight:800;margin-bottom:10px;">1. 三段航班登机牌概览（赫尔辛基往返）</h3>
+    <div class="grid-3">
+      ${FLIGHTS.map(f => `
+        <div class="flight-pass">
+          <div class="flight-pass-head"><span>${f.airline} · ${f.code}</span><span>${f.date}</span></div>
+          <div class="flight-pass-body">
+            <div class="flight-codes">
+              <div><div class="airport-code">${f.depCode}</div><div class="airport-time">${f.depTime} ${f.depAirport}</div></div>
+              <div class="flight-arc-line"><span>${f.duration.split("（")[0]}</span></div>
+              <div style="text-align:right;"><div class="airport-code">${f.arrCode}</div><div class="airport-time">${f.arrTime} ${f.arrAirport}</div></div>
+            </div>
+            <div style="background:var(--surface-sub);padding:8px 10px;border-radius:9px;font-size:12px;color:var(--ink-2);line-height:1.5;">${f.tips}</div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+    <h3 style="font-size:15.5px;font-weight:800;margin-bottom:10px;">2. 四段「机场 ↔ 酒店」距离、时间与 4 人花销对比</h3>
+    <div class="grid-2">
+      <div class="info-card">
+        <h3>12/23 贝加莫 BGY → CX Milan NoM <span class="badge badge-milan">~58 km</span></h3>
+        <ul>
+          <li><strong>推荐方案（大巴+打车）：</strong>出机场坐大巴到米兰中央车站（50min，€8–12/人）→ 4 人打 Uber/出租到酒店（20–25min，€20–30/车），总计约 1.5h，人均 ~€15–19。</li>
+          <li><strong>轻装妙招：</strong>若只有背包/小登机箱，在中央车站存包后直接坐地铁 M3 进城看大教堂+吃晚饭，晚上直接打车回酒店，少跑一趟郊区！</li>
+          <li><strong>直达专车：</strong>BGY 直接打车到酒店 ~55min，约 €110–140+/车。</li>
+        </ul>
+      </div>
+      <div class="info-card" style="border-left:4px solid var(--urgent);">
+        <h3>12/25 CX Milan NoM → 利纳特 LIN <span class="badge badge-now">~30 km · 约车</span></h3>
+        <ul>
+          <li><strong>唯一推荐（提前约车）：</strong>12/25 是圣诞节，米兰公交与 S 线全天执行缩减班次！早上 <strong>08:00</strong> 从酒店直接打车/Uber/appTaxi 去 LIN 机场。</li>
+          <li><strong>时间与费用：</strong>约 30–35 分钟直达航站楼，约 €50–65/车（4人平摊每人仅 €13–16）。</li>
+        </ul>
+      </div>
+      <div class="info-card" style="border-left:4px solid var(--ok);">
+        <h3>12/25 史基浦 AMS → Arena Towers <span class="badge badge-free">~13 km · 15分钟</span></h3>
+        <ul>
+          <li><strong>最优解（NS 直达火车）：</strong>AMS 地下火车站坐直达列车到 <strong>Amsterdam Bijlmer ArenA</strong>（每 10–15 分钟一班，车程仅 13–15 分钟，~€5/人），出站步行 5–8 分钟到酒店。</li>
+          <li><strong>刷卡贴士：</strong>直接用支持 Apple Pay / 非接触的个人银行卡刷黄色闸机进出即可（4个人需刷4张不同的卡/手机）。</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>12/27 酒店 → 史基浦 AMS（19:00起飞） <span class="badge badge-ams">~13 km</span></h3>
+        <ul>
+          <li><strong>丝滑时间线：</strong>早上退房把箱子免费寄存在 Holiday Inn Express 前台 → 坐 M54 地铁轻装进城逛 ABC 书店+买买买+吃烧腊 → <strong>15:45</strong> 回酒店取行李 → <strong>16:10</strong> 坐 NS 火车 15 分钟到机场，提前 2.5 小时到达绰绰有余！</li>
+        </ul>
+      </div>
+    </div>
+    <h3 style="font-size:15.5px;font-weight:800;margin-bottom:10px;">3. 12/23–27 圣诞假期营业状态 & 避坑速查表</h3>
+    <table class="holiday-table">
+      <thead><tr><th style="width:15%">日期</th><th style="width:20%">所在城市</th><th style="width:35%">营业情况（实查确认）</th><th style="width:30%">核心避坑策略</th></tr></thead>
+      <tbody>
+        <tr><td><strong>12/23 (周三)</strong></td><td>米兰</td><td>全城正常营业，圣诞前最后热闹采购夜（Uniqlo、商场、Navigli 酒吧全开至晚间）。</td><td>从赫尔辛基落地后别耽搁，晚上看 Duomo 圣诞树+运河区吃意餐微醺。</td></tr>
+        <tr><td><strong>12/24 (平安夜)</strong></td><td>米兰</td><td>Uniqlo 约 18:00 关门；Eataly 约 19:00 关门；不少意餐馆晚上关闭或只做预定套餐。</td><td>购物与大教堂登顶全放白天；晚上要么提前订意餐，要么去<strong>米兰华人街</strong>稳妥大吃一顿。</td></tr>
+        <tr><td><strong>12/25 (圣诞节)</strong></td><td>米兰 → 阿姆</td><td>米兰公交缩减；阿姆 <strong>梵高馆/国家馆/Micropia 均开(至17:00)</strong>；ABC书店闭店；多数餐厅需预约。</td><td>早上约车去 LIN；下午冲梵高+圣诞集市+灯光节船；<strong>圣诞夜 4 人晚餐务必提前订桌！</strong></td></tr>
+        <tr><td><strong>12/26 (节礼日)</strong></td><td>阿姆斯特丹</td><td><strong>Micropia / 国家馆 / 喜力馆全开</strong>；ABC 书店 12–18 点开；Uniqlo 11–18 点开；<strong>Albert Cuyp 露天集市关闭！</strong></td><td>别去 Albert Cuyp 集市扑空！专心玩 Micropia + 市区博物馆/啤酒馆 + 九小街 + 红灯区。</td></tr>
+        <tr><td><strong>12/27 (周日)</strong></td><td>阿姆 → 赫尔辛基</td><td>圣诞假期结束，商铺百货（ABC、Uniqlo、Rituals、Bijenkorf、Zeedijk）全部正常开；<strong>Albert Cuyp 集市周日照例关闭</strong>。</td><td>最佳扫货日！买齐手信后 15:45 回酒店取箱去机场，22:25 返回赫尔辛基。</td></tr>
+      </tbody>
+    </table>
+  `;
+}
+
+// ==================== 8. EVENT WIRING ====================
+document.addEventListener("DOMContentLoaded", () => {
+  updatePendingBadge();
+
+  document.querySelectorAll(".layer-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchBaseLayer(btn.dataset.layer));
+  });
+
+  document.getElementById("zoom-in-btn").addEventListener("click", () => { if (map) map.zoomIn(); });
+  document.getElementById("zoom-out-btn").addEventListener("click", () => { if (map) map.zoomOut(); });
+
+  const toggleDock = (collapse) => {
+    dockCollapsed = collapse;
+    document.getElementById("map-viewport").classList.toggle("dock-collapsed", dockCollapsed);
+  };
+  document.getElementById("dock-collapse-btn").addEventListener("click", () => toggleDock(true));
+  document.getElementById("dock-expand-btn").addEventListener("click", () => toggleDock(false));
+
+  document.querySelectorAll(".seg-btn[data-sheet]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const sheet = btn.dataset.sheet;
+      if (sheet === "map") closeEditorialSheet();
+      else openEditorialSheet(sheet);
+    });
+  });
+
+  document.querySelectorAll(".seg-btn[data-esheet]").forEach(btn => {
+    btn.addEventListener("click", () => openEditorialSheet(btn.dataset.esheet));
+  });
+
+  document.querySelectorAll(".scope-chip").forEach(chip => {
+    chip.addEventListener("click", () => switchScope(chip.dataset.scope));
+  });
+
+  document.querySelectorAll(".filter-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      currentFilter = pill.dataset.filter;
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.toggle("active", p === pill));
+      if (["day1", "day2"].includes(currentFilter) && currentScope !== "milan") switchScope("milan");
+      else if (["day3", "day4", "day5"].includes(currentFilter) && currentScope !== "amsterdam") switchScope("amsterdam");
+      else renderMapAndDock();
+    });
+  });
+
+  document.getElementById("detail-close-btn").addEventListener("click", closeDetail);
+  document.getElementById("detail-x-btn").addEventListener("click", closeDetail);
+  document.getElementById("detail-prev-btn").addEventListener("click", () => navigateDetail(-1));
+  document.getElementById("detail-next-btn").addEventListener("click", () => navigateDetail(1));
+  document.getElementById("detail-locate-btn").addEventListener("click", () => {
+    const p = PLACES.find(x => x.id === currentDetailId);
+    if (p && map) map.flyTo([p.lat, p.lng], p.city === "europe" ? 6 : 16, { duration: 0.6 });
+  });
+
+  document.getElementById("editorial-back-btn").addEventListener("click", closeEditorialSheet);
+  document.getElementById("editorial-x-btn").addEventListener("click", closeEditorialSheet);
+  document.getElementById("editorial-backdrop").addEventListener("click", (e) => {
+    if (e.target.id === "editorial-backdrop") closeEditorialSheet();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeEditorialSheet();
+      closeDetail();
+    }
+  });
+
+  initMap();
+});
+</script>
+</body>
+</html>
