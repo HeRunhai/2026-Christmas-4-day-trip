@@ -430,8 +430,8 @@
       </div>
 
       <div class="filter-row" id="filter-row">
-        <button class="filter-pill active" data-filter="all">全部 (10站)</button>
-        <button class="filter-pill" data-filter="day1">D1 1/24 周日落地</button>
+        <button class="filter-pill active" data-filter="all">全部 (11站)</button>
+        <button class="filter-pill" data-filter="day1">D1 1/24 落地+护肤+足疗</button>
         <button class="filter-pill" data-filter="day2">D2 1/25 周一办事+奥莱</button>
         <button class="filter-pill" data-filter="day3">D3 1/26 补逛→乐平</button>
       </div>
@@ -518,6 +518,7 @@ const SVGS = {
   home: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 21v-6h6v6" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/></svg>`,
   appliance: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.8"/><path d="M4 8h16" stroke="#0369A1" stroke-width="1.8"/><circle cx="8" cy="5.5" r="0.9" fill="#0369A1"/><circle cx="11" cy="5.5" r="0.9" fill="#0369A1"/><path d="M8 13h8M9 16h6" stroke="#0284C7" stroke-width="1.7" stroke-linecap="round"/></svg>`,
   spa: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 20c4.5 0 8-3 8-7.5C20 8.5 16 5 12 3 8 5 4 8.5 4 12.5 4 17 7.5 20 12 20z" fill="#DCFCE7" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v8M9 13l3 3 3-3" stroke="#059669" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  facial: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3.5c-3.8 5.2-6 8.3-6 11a6 6 0 0 0 12 0c0-2.7-2.2-5.8-6-11z" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8" stroke-linejoin="round"/><path d="M17.5 4v3M16 5.5h3M9.5 15.5a2.5 2.5 0 0 0 2.5 2.5" stroke="#0284C7" stroke-width="1.7" stroke-linecap="round"/></svg>`,
   hospital: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   bank: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 9 12 3l9 6H3z" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 9v8M10 9v8M14 9v8M18 9v8M3 20h18" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   outlet: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 7h14l1 13H4L5 7z" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" stroke="#BE185D" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 13.5 11.5 15.5 15 11.5" stroke="#BE185D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -580,14 +581,33 @@ const STOPS = [
     transitDetail: "就在住宿商圈核心，步行 3 分钟。"
   },
   {
-    id: "zhengyuanyuan", order: 3, day: ["day1"], shortName: "郑远元足疗+宵夜", iconType: "spa", urgency: "ok", urgencyLabel: "1/24 晚上落地解乏必去",
+    id: "facial_clean", order: 3, day: ["day1"], shortName: "面部深度清洁", iconType: "facial", urgency: "week", urgencyLabel: "1/24 18:00 · 务必在点痣前做！",
+    name: "面部深度清洁护肤（长宁来福士 / 中山公园）", address: "上海市长宁区长宁路1139号 长宁来福士 / 龙之梦商圈（正规皮肤管理 / 海菲秀）",
+    lat: 31.2169, lng: 121.4148,
+    teaser: "⚠️ 医学顺序红线：必须在周一点痣【之前】做！选温和海菲秀/小气泡+补水舒敏，清黑头不破皮！",
+    transitShort: "就在龙之梦京东电器隔壁！步行 3 分钟即达",
+    whatIsIt: "趁 1/24 周日傍晚看完洗碗机顺路做一次 50 分钟男士面部清洁，把冬季坐飞机+北欧干冷积攒的黑头、闭口、角质彻底清透，且完全不耽误第二天早上的点痣！",
+    whatWeDo: [
+      "1/24 约 17:50–18:50 做【温和清洁 + 补水导入 + 舒敏照光（LED红黄光）】。",
+      "项目推荐：优先选 **海菲秀（HydraFacial，体验团购 ¥398–¥680）** 或 **超微小气泡温和清洁+冷喷镇静（团购 ¥99–¥198）**。",
+      "选店防坑：美团/大众点评搜“中山公园 海菲秀 / 男士皮肤管理”，专挑 **4.8分以上、明确标注“无隐形消费/不推销办卡”** 的连锁门店，提前 1 天线上约好周日 18:00 档。"
+    ],
+    tips: [
+      "🚨 **为什么绝对不能放在 1/25 点痣之后？** 激光点痣后 7–14 天创面严禁沾水、蒸脸、吸黑头和刷酸，否则极易感染或留坑反黑！",
+      "⚠️ **点痣前一天避开的项目**：千万别做高浓度刷酸（20–35%果酸/水杨酸）或暴力针清破皮，避免皮肤敏感泛红影响第二天激光操作。",
+      "💡 **公立医院备选**：如果你只点身上/脖子的痣（脸上不点），也可以直接在 1/25 周一【上海市皮肤病医院医学美容科】让医生开医用小气泡/刷酸，零推销更省心！"
+    ],
+    transitDetail: "就在中山公园核心圈，做完步行 5 分钟去定西路吃晚饭+郑远元足疗！"
+  },
+  {
+    id: "zhengyuanyuan", order: 4, day: ["day1"], shortName: "郑远元足疗+宵夜", iconType: "spa", urgency: "ok", urgencyLabel: "1/24 晚上落地解乏必去",
     name: "郑远元修脚房（定西路 / 长宁路店）", address: "上海市长宁区定西路美食街 / 长宁路周边（多家分店）",
     lat: 31.2145, lng: 121.4182,
     teaser: "长途飞回国后最爽的平价回血！美团团购 ¥59–¥128 修脚+足疗+肩颈，按完吃定西路美食！",
-    transitShort: "龙之梦步行 6 分钟即达定西路美食街",
+    transitShort: "来福士/龙之梦步行 6 分钟即达定西路美食街",
     whatIsIt: "国民平价足疗修脚连锁（注意正确字是“郑远元”），明码标价不套路，定西路一带晚上宵夜和按摩店扎堆，特别适合落地第一晚彻底解乏。",
     whatWeDo: [
-      "1/24 晚饭（在定西路吃顿热乎火锅/本帮菜/烧烤）后，约 20:30 去按 60–90 分钟足疗+肩颈，把坐长途飞机的水肿和腰酸全按散。",
+      "1/24 做完面部清洁 → 定西路吃顿热乎火锅/本帮菜/烧烤 → 约 20:30 去按 60–90 分钟足疗+肩颈，把坐长途飞机的水肿和腰酸全按散。",
       "打开美团/大众点评直接搜“郑远元 中山公园/定西路”，看实时评分和团购券（通常 60 分钟 ¥69–¥98，90 分钟 ¥108–¥138）。"
     ],
     tips: [
@@ -597,7 +617,7 @@ const STOPS = [
     transitDetail: "离酒店步行 5–8 分钟，按完溜达回酒店睡觉。"
   },
   {
-    id: "skin_hospital", order: 4, day: ["day2"], shortName: "皮肤病医院·点痣", iconType: "hospital", urgency: "now", urgencyLabel: "提前1–2周公众号挂 1/25 周一号！",
+    id: "skin_hospital", order: 5, day: ["day2"], shortName: "皮肤病医院·点痣", iconType: "hospital", urgency: "now", urgencyLabel: "提前1–2周公众号挂 1/25 周一号！",
     name: "上海市皮肤病医院（武夷路院区）", address: "上海市长宁区武夷路238号（公立三甲皮肤专科）",
     lat: 31.2127, lng: 121.4216,
     teaser: "1/25（周一）08:00 第一站！步行 10 分钟直达，一次搞定【激光点痣】+【毛周角化开药】！",
@@ -609,13 +629,13 @@ const STOPS = [
     ],
     tips: [
       "挂号渠道：提前 7–14 天在微信搜【上海市皮肤病医院】公众号 → 选择【武夷路院区】预约。",
-      "点痣时机超妙：1/25 周一点完，1/26 回乐平老家正好在家避光休养 5–7 天不沾水、不暴晒，完美避开反黑！",
+      "点痣时机超妙：1/24 先做完面部清洁 → 1/25 周一点痣 → 1/26 回乐平老家避光休养 5–7 天不沾水，完美闭环！",
       "备选三甲：复旦大学附属华山医院（静安总院，2号线两站即达，但号源更难抢）。详细毛周角化权威医学方案见顶部【皮肤科】面板！"
     ],
     transitDetail: "从中山公园步行 10 分钟即到；看完大约 10:00，顺路步行去旁边的工商银行。"
   },
   {
-    id: "icbc_bank", order: 5, day: ["day2"], shortName: "工商银行办卡", iconType: "bank", urgency: "week", urgencyLabel: "1/25 周一 10:30 工作日办理",
+    id: "icbc_bank", order: 6, day: ["day2"], shortName: "工商银行办卡", iconType: "bank", urgency: "week", urgencyLabel: "1/25 周一 10:30 工作日办理",
     name: "中国工商银行（长宁支行 / 中山公园网点）", address: "上海市长宁区长宁路 / 愚园路沿线网点（工作日 09:00–17:00）",
     lat: 31.2165, lng: 121.4188,
     teaser: "无国内社保海外党办卡攻略：主推免年费+境外1%返现的【宇宙星座简约白金卡】！",
@@ -632,7 +652,7 @@ const STOPS = [
     transitDetail: "紧邻中山公园与武夷路，办完约 11:30，吃顿午饭出发去青浦奥莱！"
   },
   {
-    id: "qingpu_outlets", order: 6, day: ["day2"], shortName: "青浦奥莱·大买特买", iconType: "outlet", urgency: "ok", urgencyLabel: "1/25 下午 13:30–19:00 主战场",
+    id: "qingpu_outlets", order: 7, day: ["day2"], shortName: "青浦奥莱·大买特买", iconType: "outlet", urgency: "ok", urgencyLabel: "1/25 下午 13:30–19:00 主战场",
     name: "青浦百联奥特莱斯（国际大牌折扣圣地）", address: "上海市青浦区沪青平公路2888号（地铁17号线赵巷站）",
     lat: 31.1585, lng: 121.2194,
     teaser: "全上海性价比最高的国际大牌线下地！Nike/Adidas/北面/萨洛蒙/NB/Timberland 全齐，200欧预算稳拿大牌羽绒服！",
@@ -649,7 +669,7 @@ const STOPS = [
     transitDetail: "距中山公园约 22km，打车 30 分钟；或 2号线至虹桥火车站换 17号线 3 站到赵巷站再短驳/打车 5 分钟。"
   },
   {
-    id: "jingan_appliance", order: 7, day: ["day2", "day3"], shortName: "静安厨电展厅(备选)", iconType: "appliance", urgency: "ok", urgencyLabel: "可选 · 深度看西门子/方太",
+    id: "jingan_appliance", order: 8, day: ["day2", "day3"], shortName: "静安厨电展厅(备选)", iconType: "appliance", urgency: "ok", urgencyLabel: "可选 · 深度看西门子/方太",
     name: "静安久光 / 红星美凯龙高端厨电展厅（备选）", address: "上海市静安区南京西路1618号（久光百货 7F 家电区）",
     lat: 31.2241, lng: 121.4455,
     teaser: "如果龙之梦京东电器想再对比高端嵌入式款，2号线 2 站到静安寺顺路看西门子/方太旗舰柜台。",
@@ -664,7 +684,7 @@ const STOPS = [
     transitDetail: "地铁 2 号线静安寺站出站即达。"
   },
   {
-    id: "huaihai_fashion", order: 8, day: ["day3"], shortName: "淮海路/南京西补逛", iconType: "jacket", urgency: "ok", urgencyLabel: "1/26 上午 09:30–11:15 查漏补缺",
+    id: "huaihai_fashion", order: 9, day: ["day3"], shortName: "淮海路/巨富长试衣", iconType: "jacket", urgency: "ok", urgencyLabel: "1/26 上午 09:30–11:15 查漏补缺",
     name: "淮海中路 / 巨富长 / 南京西路潮流旗舰圈（试夹克+比价）", address: "上海市黄浦区淮海中路 & 巨鹿路/富民路/静安嘉里（Uniqlo/Carhartt/COS/MD/Lululemon/Nike 001）",
     lat: 31.2216, lng: 121.4648,
     teaser: "上海帅夹克 & 潮鞋试穿天花板！线下试准版型尺码，拍货号当场得物/淘宝比价决定现场买还是寄乐平！",
@@ -682,7 +702,7 @@ const STOPS = [
     transitDetail: "2号线直达，离中山公园仅 3–4 站。"
   },
   {
-    id: "shanghai_south", order: 9, day: ["day3"], shortName: "上海南站→乐平北", iconType: "train", urgency: "now", urgencyLabel: "提前15天 (1/11) 抢春运直达高铁！",
+    id: "shanghai_south", order: 10, day: ["day3"], shortName: "上海南站→乐平北", iconType: "train", urgency: "now", urgencyLabel: "提前15天 (1/11) 抢春运直达高铁！",
     name: "上海南站（G3087 直达江西乐平北站！）", address: "上海市徐汇区沪闵路9001号（地铁3号线直达）",
     lat: 31.1546, lng: 121.4295,
     teaser: "重点发现！上海直达乐平北的高铁（如 G3087 12:57→16:26，3h29m）从【上海南站】始发，中山公园坐 3 号线 20 分钟直达！",
@@ -701,7 +721,7 @@ const STOPS = [
 ];
 
 const SH_ROUTES = [
-  { id: "r_d1", day: "day1", color: "#0369A1", dash: "6, 6", points: [[31.1941, 121.3266], [31.2182, 121.4163], [31.2186, 121.4158], [31.2145, 121.4182]], label: "2号线 20min直达中山公园", labelPos: [31.208, 121.370] },
+  { id: "r_d1", day: "day1", color: "#0369A1", dash: "6, 6", points: [[31.1941, 121.3266], [31.2182, 121.4163], [31.2186, 121.4158], [31.2169, 121.4148], [31.2145, 121.4182]], label: "2号线 20min直达中山公园", labelPos: [31.208, 121.370] },
   { id: "r_d2_am", day: "day2", color: "#DC2626", points: [[31.2182, 121.4163], [31.2127, 121.4216], [31.2165, 121.4188]] },
   { id: "r_d2_pm", day: "day2", color: "#BE185D", dash: "7, 5", points: [[31.2165, 121.4188], [31.1585, 121.2194]], label: "去青浦奥莱 · 打车30min / 17号线50min", labelPos: [31.186, 121.312] },
   { id: "r_d3_a", day: "day3", color: "#6D28D9", points: [[31.2182, 121.4163], [31.2241, 121.4455], [31.2216, 121.4648]] },
@@ -711,6 +731,7 @@ const SH_ROUTES = [
 const TODO_ITEMS = [
   { id: "sh_t1", tier: "now", title: "12306 抢春运高铁票（上海南 → 乐平北 G3087 / 1月26日）", deadline: "2027年1月11日准点开抢", desc: "1月26日为农历腊月十九春运高峰！提前 15 天放票，设好闹钟+提前填好乘车人+若秒光第一时间提交 12306 官方候补（同时备选虹桥经景德镇北中转）。", stopId: "shanghai_south" },
   { id: "sh_t2", tier: "now", title: "预约「上海市皮肤病医院（武夷路院区）」1月25日周一早号", deadline: "提前 7–14 天公众号预约", desc: "微信搜【上海市皮肤病医院】→ 选【武夷路院区】→ 挂【皮肤外科/医学美容科（点痣）】+【皮肤内科（毛周角化开药）】。切记挂周一工作日！", stopId: "skin_hospital" },
+  { id: "sh_t6", tier: "week", title: "提前 1–2 天预约 1/24 周日傍晚面部清洁（必须在点痣前做！）", deadline: "出发前 2 天美团/点评预约", desc: "在中山公园龙之梦/来福士约 1/24 18:00 左右的温和海菲秀/小气泡+补水舒敏（避开高浓度刷酸和暴力针清，以免影响第二天点痣）。", stopId: "facial_clean" },
   { id: "sh_t3", tier: "week", title: "提前订好中山公园商圈酒店（1/24–1/26 共2晚）", deadline: "提前 2–3 周锁定免费取消房", desc: "推荐全季/亚朵/桔子水晶中山公园店，出门就是 2/3/4 号线、龙之梦京东电器、郑远元和皮肤病医院。", stopId: "zhongshan_hotel" },
   { id: "sh_t4", tier: "week", title: "提前往工商银行存一笔“砖”+ 备好海外博士证明材料", deadline: "出发前 1–2 周准备", desc: "无国内社保办工行信用卡，提前把部分资金存工行定期/理财提升星级，准备好身份证、护照、芬兰博士在读证明/学生证与奖学金流水，周一去网点申【宇宙星座简约白金卡】。", stopId: "icbc_bank" },
   { id: "sh_t5", tier: "week", title: "让乐平老家父母拍厨房视频 + 精准测量橱柜尺寸", deadline: "去上海体验店前完成", desc: "量清楚台面下净高、净宽、净深，以及进水口、排水管、三孔插座位置，带着照片和尺寸去龙之梦京东电器问导购最靠谱！", stopId: "jd_dishwasher" }
@@ -879,7 +900,7 @@ function renderDock(list) {
 
   box.innerHTML =
     section("推荐大本营（强烈建议住这里）", "var(--brand)", base) +
-    section("Day 1 · 1/24 周日（15:05 落地+洗碗机+足疗）", "var(--accent)", d1) +
+    section("Day 1 · 1/24 周日（落地+洗碗机+面部清洁+足疗）", "var(--accent)", d1) +
     section("Day 2 · 1/25 周一（医院+工行+青浦奥莱）", "var(--urgent)", d2) +
     section("Day 3 · 1/26 周二（补逛→上海南站回乐平）", "var(--warm)", d3);
 
@@ -1018,8 +1039,18 @@ function closeEditorial() {
 function buildSkinHtml() {
   return `
     <div class="section-hero">
-      <h2>点痣 + 毛周角化（鸡皮肤）权威循证医学指南</h2>
-      <p>基于 <strong>美国皮肤病学会 (AAD)</strong> 与 <strong>PubMed 皮肤科系统综述</strong> 的循证阶梯治疗方案，搭配上海三甲皮肤专科实操就诊路线。</p>
+      <h2>面部清洁 × 点痣 × 毛周角化（鸡皮肤）权威循证医学指南</h2>
+      <p>基于 <strong>美国皮肤病学会 (AAD)</strong> 与 <strong>PubMed 皮肤科系统综述</strong> 的循证方案，并严格卡准「先清洁、后点痣」的医学安全顺序！</p>
+    </div>
+
+    <div class="info-card" style="border-left:4px solid var(--urgent);margin-bottom:18px;">
+      <h3>🚨 面部清洁 × 激光点痣 黄金顺序红线（千万别弄反！） <span class="badge badge-now">1/24 先清洁 → 1/25 再点痣</span></h3>
+      <ul>
+        <li><strong>绝对顺序</strong>：如果脸上有痣要点，<strong>面部清洁必须安排在 1/24（周日）点痣之前！</strong> 激光点痣后 <strong>7–14 天内创面严禁沾水、蒸脸、吸黑头或刷酸</strong>，否则极易引发感染、掉痂留坑或明显反黑。</li>
+        <li><strong>推荐项目（温和无创、不破皮）</strong>：首选 <strong>海菲秀（HydraFacial，团购体验约 ¥398–¥680）</strong> 或 <strong>超微小气泡温和清洁 + 补水导入 + 舒敏照光（约 ¥99–¥198）</strong>，清走油脂黑头又不刺激皮肤，第二天早上面诊点痣完全不受影响。</li>
+        <li><strong>点痣前一天避坑项目</strong>：不要做<strong>高浓度刷酸（20–35%果酸/水杨酸）</strong>或<strong>暴力针清破皮</strong>，防止皮肤屏障暂时敏感。</li>
+        <li><strong>公立医院备选</strong>：如果你只在身体/脖子点痣（脸部不点），也可 1/25 直接在<strong>上海市皮肤病医院医学美容科</strong>顺手开医用清洁项目，零推销更放心！</li>
+      </ul>
     </div>
 
     <div class="grid-3">
