@@ -1178,8 +1178,8 @@
       <!-- City Scope Chips -->
       <div class="scope-row">
         <button class="scope-chip active" data-scope="europe">欧洲全景</button>
-        <button class="scope-chip" data-scope="milan">米兰 (#1–12)</button>
-        <button class="scope-chip" data-scope="amsterdam">阿姆 (#13–31)</button>
+        <button class="scope-chip" data-scope="milan">米兰 (#1–9)</button>
+        <button class="scope-chip" data-scope="amsterdam">阿姆 (#10–24)</button>
       </div>
 
       <!-- Day & Tag Filters -->
@@ -1419,27 +1419,7 @@ const PLACES = [
     transitDetail: "从 CX 酒店乘 S1/S3 转 M1/M3 约 35 分钟直达 Duomo 地铁站。"
   },
   {
-    id: "uniqlo_milan", city: "milan", day: ["day1", "day2"], category: "shopping", order: 5,
-    shortName: "优衣库/百货", iconType: "shop",
-    name: "UNIQLO Cordusio & La Rinascente 百货", enName: "UNIQLO Milano Cordusio / La Rinascente",
-    lat: 45.4654, lng: 9.1862, address: "Piazza Cordusio 2, 20123 Milano (距Duomo步行3分钟)",
-    urgency: "free", urgencyLabel: "芬兰没有！趁12/23-24早去",
-    hours: "12/23 正常营业至 ~21:00；12/24 平安夜 18:00 关门；12/25–26 全天关闭",
-    teaser: "重点提醒：芬兰没有优衣库！这家欧式复古银行大楼改造的旗舰店颜值极高。",
-    transitShort: "就在 Duomo 广场西侧步行 3 分钟（地铁 M1 Cordusio 站门口）",
-    whatIsIt: "米兰最漂亮的优衣库旗舰店（百年银行大楼改造），以及大教堂东侧的老牌高端百货 La Rinascente。",
-    whatWeDo: [
-      "12/23 晚上到市中心如果没过 20:30，可以直接顺路冲进优衣库补货（芬兰买不到，自己穿或带回国都划算）。",
-      "12/24 中午逛逛 Rinascente 顶楼食品超市与咖啡露台（露台正对大教堂尖塔侧面，拍照极佳）。"
-    ],
-    recommendations: [
-      "优衣库买啥：Heattech、轻羽绒、摇粒绒、U系列/联名款，以及米兰限定图案 UT。",
-      "Rinascente 顶楼 Food Hall：可买意大利高端圣诞面包 Panettone、Baci 巧克力、松露礼盒。"
-    ],
-    transitDetail: "大教堂广场步行 3 分钟。"
-  },
-  {
-    id: "navigli", city: "milan", day: ["day1"], category: "food", order: 6,
+    id: "navigli", city: "milan", day: ["day1"], category: "food", order: 5,
     shortName: "运河区晚餐", iconType: "food",
     name: "Navigli 运河区（Day 1 晚餐 + Aperitivo）", enName: "Navigli District",
     lat: 45.4514, lng: 9.1765, address: "Alzaia Naviglio Grande, 20144 Milano MI, Italy",
@@ -1459,7 +1439,7 @@ const PLACES = [
     transitDetail: "M2 绿线 Porta Genova 站下车即到；晚上 4 人打 Uber 回 CX Milan NoM 酒店约 €24–32/车。"
   },
   {
-    id: "sforza", city: "milan", day: ["day2"], category: "sight", order: 7,
+    id: "sforza", city: "milan", day: ["day2"], category: "sight", order: 6,
     shortName: "斯福尔扎堡", iconType: "castle",
     name: "斯福尔扎城堡 & 布雷拉文艺街区", enName: "Castello Sforzesco & Brera",
     lat: 45.4705, lng: 9.1793, address: "Piazza Castello, 20121 Milano MI, Italy",
@@ -1479,48 +1459,7 @@ const PLACES = [
     transitDetail: "Duomo 步行向西北 12 分钟；距 Cadorna 火车站（可乘 S3 回酒店）步行 5 分钟。"
   },
   {
-    id: "last_supper", city: "milan", day: ["day2"], category: "sight", order: 8,
-    shortName: "最后的晚餐", iconType: "painting",
-    name: "【可选冲刺】达·芬奇《最后的晚餐》", enName: "Cenacolo Vinciano (The Last Supper)",
-    lat: 45.4659, lng: 9.1709, address: "Piazza di Santa Maria delle Grazie 2, 20123 Milano",
-    urgency: "now", urgencyLabel: "12/16 周三 13:00 抢最后余票",
-    bookingUrl: "https://cenacolovinciano.org/", bookingDeadline: "下周三 12月16日 赫尔辛基时间 13:00（意时间12:00）蹲官网",
-    hours: "严格分批进入，每场仅限 15 分钟；12/24 通常仅开上午/中午场",
-    teaser: "世界级名画真迹，常规票已罄，唯一机会是提前一周的周三中午放余票！",
-    transitShort: "距斯福尔扎城堡步行 12 分钟 / 距 Cadorna 站步行 8 分钟",
-    whatIsIt: "达·芬奇绘制于圣玛利亚感恩教堂食堂墙上的真迹壁画，为保护颜料严格限流，每次只放约 35 人入内观看 15 分钟。",
-    whatWeDo: [
-      "如果 4 个人对艺术史感兴趣，定个闹钟在 **12月16日（下周三）12:55（赫尔辛基时间）** 刷官网 cenacolovinciano.org 抢 12/23 或 12/24 的余票（约 €15/人）。",
-      "抢不到完全不用强求，把时间留给圣西罗球场或好好吃顿意餐更惬意！"
-    ],
-    recommendations: [
-      "铁律：门票强制实名制（必须带护照原件）；必须提前 30 分钟到售票处换票核验，迟到直接作废不退票。"
-    ],
-    transitDetail: "从 Cadorna 站步行约 8 分钟，或从 Duomo 坐电车 16 路直达门口。"
-  },
-  {
-    id: "sansiro", city: "milan", day: ["day2"], category: "sight", order: 9,
-    shortName: "圣西罗球场", iconType: "stadium",
-    name: "【球迷必去】圣西罗球场 (San Siro)", enName: "San Siro Stadium (Stadio Giuseppe Meazza)",
-    lat: 45.4781, lng: 9.1240, address: "Piazzale Angelo Moratti, 20151 Milano MI, Italy",
-    urgency: "week", urgencyLabel: "本周核对平安夜开放并订票",
-    bookingUrl: "https://www.sansirostadium.com/", bookingDeadline: "本周确认 12/24 是否有缩减时间并订票",
-    hours: "冬季常规 09:30–17:00（12/24 下午可能提前闭馆，建议选上午或中午）",
-    teaser: "AC米兰与国际米兰共同的圣殿！参观球员更衣室、通道与草坪看台。",
-    transitShort: "地铁 M5 紫线直达 San Siro Stadio 站（从 Garibaldi 坐 M5 约 18 分钟）",
-    whatIsIt: "欧洲最具传奇色彩的足球场之一，AC 米兰与国际米兰的共同主场，参观从 Gate 8 进入，包含博物馆与球场内部动线。",
-    whatWeDo: [
-      "如果 4 个人里有球迷，12/24 下午（13:30–15:30）很适合来朝圣，拍一组并肩站在球员通道和球场边线的合照。",
-      "逛逛官方球迷商店，买球衣、围巾或训练服（很多经典款芬兰买不到）。"
-    ],
-    recommendations: [
-      "票价约 €30–35/人，官网购票省去现场排队，注意先查官方日历确认 12/24 平安夜的具体最晚入场时间。",
-      "不看球的同伴可以直接去 Eataly + Brera + 华人街。"
-    ],
-    transitDetail: "M5 紫线 San Siro Stadio 站下车即到；距 CX Milan NoM 酒店直线很近，打车仅约 15 分钟（€18–25/车）。"
-  },
-  {
-    id: "eataly", city: "milan", day: ["day2"], category: "shopping", order: 10,
+    id: "eataly", city: "milan", day: ["day2"], category: "shopping", order: 7,
     shortName: "Eataly食品", iconType: "shop",
     name: "Eataly Milano Smeraldo（食品买手店）", enName: "Eataly Milano Smeraldo",
     lat: 45.4806, lng: 9.1879, address: "Piazza XXV Aprile 10, 20121 Milano MI, Italy",
@@ -1539,7 +1478,7 @@ const PLACES = [
     transitDetail: "地铁 M2/M5 Garibaldi FS 站步行 5 分钟，也是 S1/S3 线从酒店进城的必经大站。"
   },
   {
-    id: "chinatown_milan", city: "milan", day: ["day2"], category: "food", order: 11,
+    id: "chinatown_milan", city: "milan", day: ["day2"], category: "food", order: 8,
     shortName: "米兰华人街", iconType: "food",
     name: "米兰华人街 (Via Paolo Sarpi) & 亚超", enName: "Milan Chinatown & Kathay Asian Supermarket",
     lat: 45.4814, lng: 9.1763, address: "Via Paolo Sarpi, 20154 Milano MI, Italy",
@@ -1559,7 +1498,7 @@ const PLACES = [
     transitDetail: "从 Eataly 步行 10 分钟；饭后 4 人打车回 CX Milan NoM 酒店仅 18 分钟（约 €18–24/车）。"
   },
   {
-    id: "lin", city: "milan", day: ["day3"], category: "airport", order: 12,
+    id: "lin", city: "milan", day: ["day3"], category: "airport", order: 9,
     shortName: "利纳特机场", iconType: "plane",
     name: "米兰利纳特机场 (LIN)", enName: "Milan Linate Airport",
     lat: 45.4451, lng: 9.2767, address: "Viale Enrico Forlanini, 20090 Segrate (MI), Italy",
@@ -1578,7 +1517,7 @@ const PLACES = [
     transitDetail: "CX Milan NoM → LIN 约 30km，驾车 30–35 分钟。"
   },
   {
-    id: "ams", city: "amsterdam", day: ["day3", "day5"], category: "airport", order: 13,
+    id: "ams", city: "amsterdam", day: ["day3", "day5"], category: "airport", order: 10,
     shortName: "史基浦机场", iconType: "plane",
     name: "阿姆斯特丹史基浦机场 (AMS)", enName: "Amsterdam Airport Schiphol",
     lat: 52.3105, lng: 4.7683, address: "Evert van de Beekstraat 202, 1118 CP Schiphol, Netherlands",
@@ -1597,7 +1536,7 @@ const PLACES = [
     transitDetail: "AMS ↔ Bijlmer ArenA 站仅约 13km，直达火车 13–15 分钟，比打车更便宜更快。"
   },
   {
-    id: "ams_hotel", city: "amsterdam", day: ["day3", "day4", "day5"], category: "hotel", order: 14,
+    id: "ams_hotel", city: "amsterdam", day: ["day3", "day4", "day5"], category: "hotel", order: 11,
     shortName: "住宿·Arena", iconType: "home",
     name: "阿姆住宿：Holiday Inn Express Arena Towers", enName: "Holiday Inn Express Amsterdam - Arena Towers",
     lat: 52.3106, lng: 4.9462, address: "Hoogoorddreef 66, 1101 BE Amsterdam Zuidoost, Netherlands",
@@ -1607,8 +1546,8 @@ const PLACES = [
     transitShort: "步行6min到 Bijlmer ArenA 站 → M54地铁15min直达中心 / NS火车15min到机场",
     whatIsIt: "紧邻阿贾克斯主场克鲁伊夫球场与大型商业区 ArenAPoort 的现代化商务酒店，对 4 个男生非常省心（通常含免费自助早餐）。",
     whatWeDo: [
-      "12/25 约 13:45 抵达办入住放行李，马上坐地铁 M54 进城冲梵高博物馆和灯光节。",
-      "12/27 早上吃饱早餐退房，把行李免费寄存前台，轻装进城买书+扫货；15:45 回来取箱去机场。"
+      "12/25 约 13:45 抵达办入住放行李，松弛休息一下再坐地铁 M54 进城逛圣诞集市 + 灯光节游船！",
+      "12/27 早上吃饱早餐退房，把行李免费寄存前台，轻装进城逛 ABC 书店+芝士/唐人街；15:45 回来取箱去机场。"
     ],
     recommendations: [
       "酒店周边 5 分钟步行圈内有 KFC、Five Guys、超市 Albert Heijn 和餐厅，晚上回酒店买零食宵夜极其方便。"
@@ -1616,48 +1555,26 @@ const PLACES = [
     transitDetail: "步行 5–8 分钟到 Bijlmer ArenA 交通枢纽；地铁 M54 约 15 分钟到阿姆斯特丹中央车站。"
   },
   {
-    id: "vangogh", city: "amsterdam", day: ["day3"], category: "sight", order: 15,
-    shortName: "梵高博物馆", iconType: "sunflower",
-    name: "梵高博物馆 (Van Gogh Museum)", enName: "Van Gogh Museum",
-    lat: 52.3584, lng: 4.8811, address: "Museumplein 6, 1071 DJ Amsterdam, Netherlands",
-    urgency: "now", urgencyLabel: "今天立刻查票抢票！（最紧迫）",
-    bookingUrl: "https://www.vangoghmuseum.nl/en/visit/tickets-and-ticket-prices", bookingDeadline: "今天（12月9日）马上上官网抢 12/25 15:00–16:00 场次！",
-    hours: "12/25 圣诞当天照常开放：09:00–17:00（12/26–27 同样 09:00–17:00）",
-    teaser: "全荷兰最抢手的博物馆，现场不卖票！Day 3 下午落地放完行李第一站。",
-    transitShort: "酒店坐 M54 到 Vijzelgracht 站步行 10 分钟 / 电车 2、5、12 路到 Museumplein",
-    whatIsIt: "全球收藏梵高画作最多的圣地，能近距离看到《向日葵》《杏花》《麦田群鸦》《吃土豆的人》真迹与书信手稿。",
-    whatWeDo: [
-      "按你要求放在 Day 3（12/25 下午）！从酒店放完行李约 14:15，坐地铁约 25 分钟抵达，预约 **15:00 或 15:30** 的入场时段最稳妥（逛到 17:00 闭馆刚好）。",
-      "备用方案：如果 12/25 下午场次官网已经售罄，立刻看 **12/26 或 12/27** 的余票，把梵高和国家博物馆（或 ABC 书店）对调即可！"
-    ],
-    recommendations: [
-      "强烈建议租中文语音导览，听着梵高生平看画作冲击力翻倍。",
-      "出口纪念品店质量极高：版画、托特包、《杏花》主题周边，比赫尔辛基纪念品好买很多。",
-      "注意：I amsterdam 城市卡不包含梵高博物馆，必须单独官网购票（约 €22）。"
-    ],
-    transitDetail: "Bijlmer ArenA 坐地铁 M54 至 Vijzelgracht（约 13 分钟），出站往博物馆广场走 10 分钟。"
-  },
-  {
-    id: "ice_village", city: "amsterdam", day: ["day3"], category: "sight", order: 16,
+    id: "ice_village", city: "amsterdam", day: ["day3"], category: "sight", order: 12,
     shortName: "圣诞集市", iconType: "tree",
     name: "博物馆广场圣诞集市 & 冰场", enName: "Ice*Village Amsterdam (Museumplein)",
     lat: 52.3578, lng: 4.8828, address: "Museumplein, 1071 DJ Amsterdam, Netherlands",
-    urgency: "free", urgencyLabel: "免预约逛集市（梵高门口）",
+    urgency: "free", urgencyLabel: "12/25 下午免预约松弛开逛",
     hours: "12/25 & 12/26 约 11:00–19:00（平日开放至 21:00）",
-    teaser: "17:00 从梵高博物馆出来门口就是！喝热红酒、吃荷兰油球、感受圣诞村氛围。",
-    transitShort: "梵高博物馆与荷兰国家博物馆正中间草坪，步行 1 分钟",
+    teaser: "Day 3 落地放完行李第一站！喝热红酒、吃荷兰油球、感受圣诞村氛围，不赶时间！",
+    transitShort: "酒店坐 M54 至 Vijzelgracht 步行 10 分钟 / 电车 2、5、12 路到 Museumplein",
     whatIsIt: "阿姆斯特丹最有节日气氛的冬季圣诞村，有木屋摊位、热红酒热巧克力、手工圣诞饰品和户外滑冰场。",
     whatWeDo: [
-      "17:00 梵高博物馆闭馆走出来，天刚好黑了圣诞灯全亮，花 40 分钟逛逛集市垫垫肚子。",
-      "4 个人人手一杯热红酒（Glühwein）或荷兰冬季限定油炸面球（Oliebollen），再去坐灯光节游船。"
+      "12/25 下午 15:00 左右来这里逛圣诞集市，顺便沿运河慢慢散步拍照（梵高博物馆改到明天 12/26 下午 14:15，今天落地节奏非常舒适！）。",
+      "4 个人人手一杯热红酒（Glühwein）或荷兰冬季限定油炸面球（Oliebollen），天黑亮灯后再去坐灯光节游船。"
     ],
     recommendations: [
       "必吃：现炸的 **Oliebollen**（撒糖粉的葡萄干面球，荷兰圣诞新年专属街头小吃）。"
     ],
-    transitDetail: "就在梵高博物馆与国家博物馆之间；逛完可步行或坐电车前往运河游船码头。"
+    transitDetail: "就在博物馆广场中央；逛完可步行或坐电车前往运河游船码头。"
   },
   {
-    id: "light_festival", city: "amsterdam", day: ["day3"], category: "sight", order: 17,
+    id: "light_festival", city: "amsterdam", day: ["day3"], category: "sight", order: 13,
     shortName: "灯光节游船", iconType: "boat",
     name: "阿姆斯特丹灯光节运河游船", enName: "Amsterdam Light Festival Canal Cruise",
     lat: 52.3770, lng: 4.8975, address: "Stationsplein / Damrak（中央车站前及各运河码头均有发船）",
@@ -1678,7 +1595,7 @@ const PLACES = [
     transitDetail: "主流游船从中央车站（Centraal）或安妮之家/国立博物馆附近码头出发，看订票确认单上的具体码头。"
   },
   {
-    id: "rijsttafel", city: "amsterdam", day: ["day3"], category: "food", order: 18,
+    id: "rijsttafel", city: "amsterdam", day: ["day3"], category: "food", order: 14,
     shortName: "印尼米饭桌", iconType: "food",
     name: "12/25 圣诞大餐：印尼米饭桌 (Rijsttafel)", enName: "Indonesian Rijsttafel Dinner (Kantjil / Sampurna / Blauw)",
     lat: 52.3694, lng: 4.8919, address: "Spuistraat 291-293 / Singel 498（市中心 Spui 附近多家名店）",
@@ -1699,7 +1616,7 @@ const PLACES = [
     transitDetail: "饭后从 Spui 步行到 Waterlooplein 或中央车站坐 M54 地铁 15 分钟回酒店（错过末班车直接 Uber €25 回酒店）。"
   },
   {
-    id: "arena_stadium", city: "amsterdam", day: ["day4"], category: "sight", order: 19,
+    id: "arena_stadium", city: "amsterdam", day: ["day4"], category: "sight", order: 15,
     shortName: "阿贾克斯球场", iconType: "stadium",
     name: "【酒店隔壁】克鲁伊夫球场 (阿贾克斯主场)", enName: "Johan Cruijff ArenA",
     lat: 52.3144, lng: 4.9419, address: "Johan Cruijff Boulevard 1, 1101 AX Amsterdam",
@@ -1710,7 +1627,7 @@ const PLACES = [
     transitShort: "从 Holiday Inn Express 酒店步行仅 4 分钟（350米）",
     whatIsIt: "荷甲豪门阿贾克斯（Ajax）主场与荷兰传奇球星克鲁伊夫命名的现代化球场。",
     whatWeDo: [
-      "如果你们中有球迷，12/26 早上吃完酒店早餐散步就到了，花 1 小时走球场参观，11:00 坐地铁进城无缝衔接 Micropia。",
+      "如果你们中有球迷，12/26 早上吃完酒店早餐散步就到了，花 1 小时走球场参观，11:00 坐地铁进城刚好衔接国家博物馆 + 14:15 梵高博物馆。",
       "非球迷可以睡到 09:30 吃饱早餐直接坐 M54 进城。"
     ],
     recommendations: [
@@ -1719,79 +1636,58 @@ const PLACES = [
     transitDetail: "就在酒店旁，逛完直接从旁边的 Bijlmer ArenA 站坐地铁进城。"
   },
   {
-    id: "micropia", city: "amsterdam", day: ["day4"], category: "sight", isColleaguePick: true, order: 20,
-    shortName: "Micropia", iconType: "microscope",
-    name: "ARTIS-Micropia 微生物博物馆", enName: "ARTIS-Micropia",
-    lat: 52.3660, lng: 4.9125, address: "Artisplein, Plantage Kerklaan 38-40, 1018 CZ Amsterdam",
-    urgency: "week", urgencyLabel: "同事力荐！建议官网订 12/26 票",
-    bookingUrl: "https://www.artis.nl/en/artis-micropia", bookingDeadline: "本周预订 12/26 上午场（如 10:30–11:00）",
-    hours: "12/25 & 12/26 节日期间照常开放：09:00/10:00 – 17:00",
-    teaser: "全球唯一专门展示微生物的博物馆！亲吻细菌检测仪、全身微生物扫描，理工男狂喜！",
-    transitShort: "酒店坐 M54 到 Waterlooplein 站，出站步行 8–10 分钟即达",
-    whatIsIt: "你们同事推荐的宝藏！世界上第一座也是唯一一座微生物博物馆，用超级炫酷的互动显微镜、活体培养皿和光影投影，展示肉眼看不见的微观宇宙。",
-    whatWeDo: [
-      "12/26 上午 10:30 入场，留足 **1.5–2 小时** 慢慢玩每个互动机器。",
-      "体验馆内著名的【Kiss-o-meter 接吻测菌仪】（看接吻会交换多少百万微生物，单身男生也可以站上去拍搞笑互动照）、【人体微生物扫描仪】（扫描身上不同部位分别住着什么菌）。",
-      "逛逛出口处极其有趣的理科极客纪念品店！"
-    ],
-    recommendations: [
-      "纪念品强烈推荐：巨型微生物毛绒玩具（如大肠杆菌、噬菌体、青霉素玩偶）、培养基玻璃杯、科学趣味书。",
-      "官网提前购票约 €18–22/人，现场购票通常更贵且可能要等时段。"
-    ],
-    transitDetail: "从酒店坐地铁 M54 直达 Waterlooplein（约13分钟），步行 8 分钟穿过植物园旁林荫道即到。"
-  },
-  {
-    id: "rijksmuseum", city: "amsterdam", day: ["day4"], category: "sight", order: 21,
+    id: "rijksmuseum", city: "amsterdam", day: ["day4"], category: "sight", order: 16,
     shortName: "国家博物馆", iconType: "museum",
     name: "荷兰国家博物馆 (Rijksmuseum)", enName: "Rijksmuseum Amsterdam",
     lat: 52.3600, lng: 4.8852, address: "Museumstraat 1, 1071 XX Amsterdam, Netherlands",
-    urgency: "week", urgencyLabel: "强制官网预约（全年无休）",
-    bookingUrl: "https://www.rijksmuseum.nl/en/tickets", bookingDeadline: "本周订 12/26 下午 13:30 或 14:00 时段",
+    urgency: "week", urgencyLabel: "强制官网预约（12/26 上午场）",
+    bookingUrl: "https://www.rijksmuseum.nl/en/tickets", bookingDeadline: "本周订 12/26 11:00 左右时段（逛完走 3 分钟去 14:15 梵高！）",
     hours: "365天全年开放 09:00–17:00（12/25 & 12/26 均正常开放）",
-    teaser: "荷兰最高艺术殿堂！镇馆之宝伦勃朗《夜巡》、维米尔《倒牛奶的女佣》与震撼图书馆。",
-    transitShort: "从 Micropia 坐电车 14 路转地铁/或打车 8 分钟（4人约 €12）直达门口",
+    teaser: "就在梵高博物馆隔壁！12/26 上午先看伦勃朗《夜巡》，午饭后步行 3 分钟无缝接 14:15 梵高！",
+    transitShort: "酒店坐 M54 到 Vijzelgracht 步行 7 分钟直达",
     whatIsIt: "拥有超过 8000 件展品的荷兰国家级博物馆，重点集中在二楼的“荣誉画廊”以及宛如哈利波特魔法学院的 Cuypers 图书馆。",
     whatWeDo: [
-      "高效男生逛法（1.5–2 小时）：直奔二楼荣誉画廊看伦勃朗《夜巡》、维米尔《倒牛奶的女佣》；顺便去古老的 Cuypers 图书馆拍照；地下一层还有精细的帆船模型与武器盔甲展厅。",
-      "如果觉得 Day 3 的梵高已经看够艺术，也可以把这 2 小时换成逛街或去风车啤酒屋喝精酿。"
+      "12/26 上午 11:00 入场，高效逛 1.5–2 小时：直奔二楼荣誉画廊看伦勃朗《夜巡》、维米尔《倒牛奶的女佣》；顺便去古老的 Cuypers 图书馆拍照。",
+      "13:00 出来在博物馆广场附近吃顿简餐，14:00 步行 3 分钟去隔壁【梵高博物馆】入场！"
     ],
     recommendations: [
       "强烈推荐下载免费官方 App【Rijksmuseum】，自带中文导览和“1小时精华路线”，不迷路也不累。"
     ],
-    transitDetail: "地铁 M52 到 Vijzelgracht 步行 7 分钟，或电车 2/5/12 路 Rijksmuseum 站下。"
+    transitDetail: "地铁 M52/M54 换乘至 Vijzelgracht 步行 7 分钟，距离梵高博物馆仅步行 3 分钟。"
   },
   {
-    id: "heineken", city: "amsterdam", day: ["day4"], category: "sight", order: 22,
-    shortName: "喜力啤酒馆", iconType: "beer",
-    name: "喜力啤酒体验馆 (Heineken Experience)", enName: "Heineken Experience",
-    lat: 52.3579, lng: 4.8918, address: "Stadhouderskade 78, 1072 AE Amsterdam, Netherlands",
-    urgency: "week", urgencyLabel: "本周官网订下午喝酒场",
-    bookingUrl: "https://www.heinekenexperience.com/", bookingDeadline: "圣诞周下午场极易满员，本周尽早锁定 12/26 16:00 左右场次",
-    hours: "节日期间通常开放（约 10:30–19:30，节礼日建议提前看官网时段）",
-    teaser: "男生团快乐老家！百年前的酿酒老厂，沉浸式互动+4D体验+现打超鲜生啤两杯起！",
-    transitShort: "就在国家博物馆旁边！步行仅 7 分钟",
-    whatIsIt: "喜力最原始的酿酒厂改造而成的互动式博物馆，融合啤酒酿造史、超大铜制发酵罐、4D 模拟“变成一瓶啤酒”和最终的地下酒吧畅饮区。",
+    id: "vangogh", city: "amsterdam", day: ["day4"], category: "sight", order: 17,
+    shortName: "梵高博物馆 14:15", iconType: "sunflower",
+    name: "梵高博物馆 (Van Gogh Museum · 12/26 14:15)", enName: "Van Gogh Museum",
+    lat: 52.3584, lng: 4.8811, address: "Museumplein 6, 1071 DJ Amsterdam, Netherlands",
+    urgency: "now", urgencyLabel: "已定 12/26 14:15 · 立刻付款买票！",
+    bookingUrl: "https://tickets.vangoghmuseum.com/", bookingDeadline: "立刻打开 tickets.vangoghmuseum.com 选 2026-12-26 14:15 付款锁定！",
+    hours: "12/26（荷兰第二天）开放时间：09:00–17:00",
+    teaser: "已敲定荷兰第二天 12/26 下午 14:15 场次！现场不卖票，点击上方按钮立刻进官方票务付款。",
+    transitShort: "就在国家博物馆旁边步行 3 分钟 / 酒店坐 M54 至 Vijzelgracht 步行 10 分钟",
+    whatIsIt: "全球收藏梵高画作最多的圣地，能近距离看到《向日葵》《杏花》《麦田群鸦》《吃土豆的人》真迹与书信手稿。",
     whatWeDo: [
-      "12/26 下午 16:00 逛完博物馆进来“回血”，全程约 1.5 小时。",
-      "最后在酒吧区换取现打超冰喜力生啤，学习专业倒酒手艺，顺便在周边店定制印有自己名字的喜力啤酒瓶。"
+      "最终敲定场次：**12月26日（周六·荷兰第二天）下午 14:15 入场**！建议 14:00 前抵达门口存包排队，逛到 16:30 左右刚好。",
+      "逛完步行向北去乔丹区 & 九小街看运河亮灯、扫街头小吃！"
     ],
     recommendations: [
-      "选基础门票（含2杯生啤）就够玩了；如果酒量好可以选带 Rooftop Bar 的升级票。"
+      "直达购票：直接访问官方票务网站 tickets.vangoghmuseum.com（选 12月26日 14:15，票价约 €22/人，I amsterdam 城市卡无效）。",
+      "强烈建议租中文语音导览，听着梵高生平看画作冲击力翻倍；出口纪念品店品质极高。"
     ],
-    transitDetail: "距离国家博物馆步行 7 分钟，门口就是地铁 M52 Vijzelgracht 站。"
+    transitDetail: "就在博物馆广场西侧，离国家博物馆仅 300 米。"
   },
   {
-    id: "jordaan", city: "amsterdam", day: ["day4"], category: "food", order: 23,
+    id: "jordaan", city: "amsterdam", day: ["day4"], category: "food", order: 18,
     shortName: "九小街小吃", iconType: "food",
     name: "乔丹区 & 九小街 (Citywalk + 街头小吃)", enName: "Jordaan & De Negen Straatjes",
     lat: 52.3702, lng: 4.8837, address: "Reestraat / Hartenstraat / Prinsengracht, Amsterdam",
     urgency: "free", urgencyLabel: "免费漫步区（12/26 午后部分开）",
     hours: "街区全天可逛；九小街特色买手店 12/26 约 12:00–18:00 部分营业，12/27 全开",
-    teaser: "阿姆斯特丹最上镜的运河网红街区！吃现炸粗薯条、焦糖华夫饼、挑战生鲱鱼。",
-    transitShort: "从喜力/博物馆区沿运河往北漫步，或电车 2/12 路 10 分钟即达",
+    teaser: "12/26 逛完梵高博物馆后最棒的傍晚漫步！吃现炸粗薯条、焦糖华夫饼、挑战生鲱鱼。",
+    transitShort: "从梵高博物馆沿运河往北漫步，或电车 2/12 路 10 分钟即达",
     whatIsIt: "由三条主运河与九条横巷交织而成的历史区，小桥流水、倾斜的运河老屋、独立设计店与街头美食摊扎堆。",
     whatWeDo: [
-      "12/26 傍晚天色渐暗亮灯后在这里慢慢逛，边走边扫街吃小吃。",
+      "12/26 下午 16:45 逛完梵高博物馆过来，天色渐暗亮灯后慢慢逛，边走边扫街吃小吃。",
       "四个男生可以一起挑战一次荷兰国粹生鲱鱼（Broodje Haring），再配一大筒现炸粗薯条。"
     ],
     recommendations: [
@@ -1799,48 +1695,29 @@ const PLACES = [
       "焦糖华夫饼：Van Wonderen Stroopwafels。",
       "生鲱鱼摊：Frens Haringhandel（Koningsplein 桥边小摊，配生洋葱和酸黄瓜直接吞）。"
     ],
-    transitDetail: "贯穿市中心西侧运河带，步行连接 Spui、ABC 书店与红灯区。"
+    transitDetail: "贯穿市中心西侧运河带，步行连接 Foodhallen、ABC 书店与红灯区。"
   },
   {
-    id: "de_klos", city: "amsterdam", day: ["day4"], category: "food", order: 24,
-    shortName: "烤猪肋排", iconType: "food",
-    name: "Café de Klos（硬核炭烤猪肋排）", enName: "Café de Klos",
-    lat: 52.3638, lng: 4.8825, address: "Kerkstraat 41-43, 1017 GB Amsterdam",
-    urgency: "week", urgencyLabel: "不能网订 · 需 17:00 开门去排",
-    hours: "通常 17:00–23:00（圣诞假期具体营业需当天再确认 Google Maps / 致电）",
-    teaser: "男生团大口吃肉终极站！明火炭烤超大份猪肋排配秘制烟熏酱与烤土豆。",
-    transitShort: "莱顿广场（Leidseplein）旁，距国家博物馆/喜力馆步行 8 分钟",
-    whatIsIt: "阿姆斯特丹传奇级老牌肉食小馆，只做极少数几道菜——炭烤猪肋排（Spare Ribs）、羊排和牛排，门面小而热闹。",
-    whatWeDo: [
-      "这家店不接受在线预订，如果 12/26 晚上想吃，建议 **17:00–17:30** 刚营业就过去拿号（或者留名字在旁边酒吧先喝一杯等位）。",
-      "如果 12/26 客满或休息，备选是西边不远的室内美食广场【Foodhallen】。"
-    ],
-    recommendations: [
-      "必点：Smokey Spare Ribs（炭烤猪肋排，分量巨大，配奶油烤大土豆），再来两扎生啤。"
-    ],
-    transitDetail: "位于 Kerkstraat，距九小街南端步行 5 分钟，距红灯区步行 18 分钟。"
-  },
-  {
-    id: "foodhallen", city: "amsterdam", day: ["day4"], category: "food", order: 25,
+    id: "foodhallen", city: "amsterdam", day: ["day4"], category: "food", order: 19,
     shortName: "室内美食广场", iconType: "food",
-    name: "【备选美食】Foodhallen 室内美食广场", enName: "Foodhallen Amsterdam",
+    name: "12/26 晚餐：Foodhallen 室内美食广场", enName: "Foodhallen Amsterdam",
     lat: 52.3669, lng: 4.8682, address: "Bellamyplein 51, 1053 AT Amsterdam",
     urgency: "free", urgencyLabel: "无需预约 · 4人各吃各的",
     hours: "通常 12:00–23:00（周五六至 00:00；节假日大多营业，防寒避雨圣地）",
     teaser: "老电车库改建的高颜值美食大厅，20+ 摊位：荷兰炸肉丸、越式法棍、和牛汉堡、精酿吧！",
     transitShort: "从九小街或莱顿广场坐电车 7/17/19 路 6 分钟到达",
-    whatIsIt: "阿姆斯特丹最受欢迎的室内美食市集，有暖气、空间宽敞，如果 12/26 晚上降温下雨或者餐厅订不到位，来这里完全不用迁就口味。",
+    whatIsIt: "阿姆斯特丹最受欢迎的室内美食市集，有暖气、空间宽敞，4 个人完全不用迁就口味也不用提前订桌。",
     whatWeDo: [
-      "4 个人各点自己想吃的端到中间大长桌聚餐喝精酿。",
+      "12/26 晚上 18:45 来这里，4 个人各点自己想吃的端到中间大长桌聚餐喝精酿。",
       "必尝摊位【De BallenBar】的荷兰国民下酒菜 **Bitterballen（脆皮炖牛肉丸）**，外酥里爆浆，配芥末酱和啤酒绝了！"
     ],
     recommendations: [
-      "必点：松露牛肉 Bitterballen、现开生蚝吧、The Butcher 汉堡。"
+      "必点：松露牛肉 Bitterballen、现开生蚝吧、The Butcher 汉堡、精酿啤酒吧。"
     ],
     transitDetail: "电车 7/17/19 路 Ten Katestraat 站下即到。"
   },
   {
-    id: "red_light", city: "amsterdam", day: ["day4"], category: "sight", order: 26,
+    id: "red_light", city: "amsterdam", day: ["day4"], category: "sight", order: 20,
     shortName: "红灯区夜游", iconType: "lantern",
     name: "红灯区 (De Wallen) & 棕色咖啡馆喝精酿", enName: "De Wallen & Traditional Brown Cafés",
     lat: 52.3743, lng: 4.8993, address: "Oudezijds Achterburgwal, 1012 Amsterdam",
@@ -1860,7 +1737,7 @@ const PLACES = [
     transitDetail: "从中央车站或 Nieuwmarkt 站步行 3 分钟；结束夜游坐 M54 地铁（约至 00:30）或 Uber（约 €25）回 Arena 酒店。"
   },
   {
-    id: "abc_books", city: "amsterdam", day: ["day5"], category: "shopping", isColleaguePick: true, order: 27,
+    id: "abc_books", city: "amsterdam", day: ["day5"], category: "shopping", isColleaguePick: true, order: 21,
     shortName: "ABC书店", iconType: "book",
     name: "The American Book Center (ABC 美国书店)", enName: "The American Book Center (ABC)",
     lat: 52.3688, lng: 4.8891, address: "Spui 12, 1012 XA Amsterdam, Netherlands",
@@ -1870,45 +1747,24 @@ const PLACES = [
     transitShort: "酒店坐 M54 到 Waterlooplein / Centraal 步行 10 分钟，或电车 2/12 路 Spui 站门口",
     whatIsIt: "你们同事点名推荐！位于 Spui 广场的传奇多楼层独立英文书店，建筑内部以“树干柱子”装饰闻名，英文原版书、漫画、桌游 RPG 与专业书品类比赫尔辛基任何书店都丰富太多。",
     whatWeDo: [
-      "12/27 上午 10:30 退房寄包后来这里逛 **1 小时**（如果想在 12/26 下午去也可以，12:00–18:00 营业）。",
+      "12/27 上午 10:30 退房寄包后来这里逛 **1–1.5 小时**（如果想在 12/26 下午去也可以，12:00–18:00 营业）。",
       "重点逛二楼的科幻奇幻区（Sci-Fi & Fantasy）、日漫英文版专区、桌游与 D&D 跑团区、以及极具幽默感的笔记本/徽章/书签周边。"
     ],
     recommendations: [
       "为什么比在芬兰买香：很多小众英文独立出版物、最新硬壳艺术设定集、D&D/桌游规则书和特装版小说在赫尔辛基根本找不到。",
       "书店自带超可爱的手写店员推荐小卡片（Staff Picks），跟着卡片挑书几乎不踩雷。"
     ],
-    transitDetail: "就在 Spui 广场，出门 2 分钟内全是接下来的购物宝藏店！"
+    transitDetail: "就在 Spui 广场，往北步行 8 分钟即达芝士/Tony's 巧克力旗舰店。"
   },
   {
-    id: "shopping_spui", city: "amsterdam", day: ["day5"], category: "shopping", order: 28,
-    shortName: "Spui购物圈", iconType: "shop",
-    name: "Spui & Kalverstraat 黄金购物圈", enName: "Kalverstraat (UNIQLO / Rituals / Dille & Kamille / Bijenkorf)",
-    lat: 52.3705, lng: 4.8915, address: "Kalverstraat 11 / Spui, 1012 NX Amsterdam",
-    urgency: "free", urgencyLabel: "12/27 全城正常营业 · 圣诞后打折",
-    hours: "12/26 11:00–18:00（部分店开）；12/27 周日全城恢复正常营业（10:00–19:00/20:00）",
-    teaser: "一站扫齐芬兰没有的品牌：UNIQLO旗舰店、House of Rituals、Dille & Kamille、女王百货！",
-    transitShort: "紧挨着 ABC 美国书店，步行 1–5 分钟全覆盖",
-    whatIsIt: "阿姆斯特丹最核心的步行购物轴线，12 月 27 日圣诞假期结束，正好赶上 Boxing Day 后的冬日促销（Winter Sale）！",
-    whatWeDo: [
-      "逛完 ABC 书店顺着 Kalverstraat 步行街一路往水坝广场走，把在芬兰买不到或很贵的日常好物一次性扫齐。"
-    ],
-    recommendations: [
-      "UNIQLO Amsterdam Flagship（Kalverstraat 11）：12/26 11–18点、12/27 10–20点营业！如果米兰没买够，这里三层大店补齐（芬兰零门店）。",
-      "House of Rituals 旗舰店（Spui 10，ABC 隔壁）：荷兰国宝级香氛洗护品牌，有全球少见的定制香水吧和限定礼盒，价格比北欧便宜。",
-      "Dille & Kamille（Spui 附近）：芬兰没有的荷兰国民天然家居杂货店，木质厨具、香料、帆布包性价比爆棚。",
-      "De Bijenkorf（水坝广场旁女王百货）：高端百货，12/27 开始很多男装、设计师品牌有季末折上折。"
-    ],
-    transitDetail: "从 ABC 书店步行 1 分钟进入 Kalverstraat，一路向北 6 分钟走到水坝广场。"
-  },
-  {
-    id: "cheese_tonys", city: "amsterdam", day: ["day5"], category: "shopping", order: 29,
+    id: "cheese_tonys", city: "amsterdam", day: ["day5"], category: "shopping", order: 22,
     shortName: "芝士&巧克力", iconType: "cheese",
     name: "荷兰陈年芝士 & Tony's 巧克力旗舰店", enName: "Tony's Chocolonely Super Store & Reypenaer/Henri Willig Cheese",
     lat: 52.3746, lng: 4.8942, address: "Oudebrugsteeg 15, 1012 JN Amsterdam（近水坝广场）",
     urgency: "free", urgencyLabel: "免费试吃 + 真空打包带上飞机",
     hours: "通常 10:00–20:00（12/27 周日正常营业）",
     teaser: "能带回赫尔辛基的最佳吃货手信！2年陈高达芝士 + 全口味 Tony's 巧克力 DIY！",
-    transitShort: "水坝广场往中央车站方向步行 4 分钟",
+    transitShort: "从 ABC 书店向北步行 8 分钟（水坝广场往中央车站方向）",
     whatIsIt: "在芬兰超市只能买到普通黄奶酪和少数几种 Tony's 巧克力；而在阿姆市中心，你可以免费狂试几十种年份和松露芝士，还能在 Tony's 超级旗舰店买全系列限定口味。",
     whatWeDo: [
       "12/27 中午沿途先试吃再买！",
@@ -1918,10 +1774,10 @@ const PLACES = [
       "奶酪店推荐：Reypenaer Tasting Room（品质更高级）或 Henri Willig（连锁店多、试吃大方、真空小块装 €10–14/块）。",
       "Tony's Chocolonely Super Store：自带旋转巧克力墙与限定口味礼盒（约 €3.5–4/大块），非常适合带回芬兰分给实验室/办公室同事！"
     ],
-    transitDetail: "步行 4 分钟即达阿姆斯特丹中央车站（坐 M54 回酒店取行李去机场）。"
+    transitDetail: "步行 4 分钟即达唐人街与阿姆斯特丹中央车站。"
   },
   {
-    id: "zeedijk", city: "amsterdam", day: ["day5"], category: "shopping", order: 30,
+    id: "zeedijk", city: "amsterdam", day: ["day5"], category: "shopping", order: 23,
     shortName: "唐人街/Patta", iconType: "shop",
     name: "Zeedijk 唐人街 / Patta 潮牌 / 返程前大餐", enName: "Zeedijk (Chinatown / Patta / Amazing Oriental)",
     lat: 52.3748, lng: 4.9001, address: "Zeedijk 67, 1012 AS Amsterdam",
@@ -1942,7 +1798,7 @@ const PLACES = [
     transitDetail: "步行 2 分钟到 Nieuwmarkt 地铁站 → M54 15 分钟到 Bijlmer ArenA → 酒店取箱 → NS 火车 15 分钟到 AMS 机场。"
   },
   {
-    id: "centraal_ams", city: "amsterdam", day: ["day3", "day4", "day5"], category: "airport", order: 31,
+    id: "centraal_ams", city: "amsterdam", day: ["day3", "day4", "day5"], category: "airport", order: 24,
     shortName: "阿姆中央站", iconType: "train",
     name: "阿姆斯特丹中央车站 (Centraal)", enName: "Amsterdam Centraal",
     lat: 52.3791, lng: 4.9003, address: "Stationsplein, 1012 AB Amsterdam",
@@ -1987,27 +1843,24 @@ const ROUTES = [
   { id: "m_tr2", scope: "milan", type: "transfer", color: "#0F766E", dash: "5, 5", points: [[45.4859, 9.2043], [45.5295, 9.1398]], label: "中央车站→酒店 · 9km · 22min (€20–30/车)", labelPos: [45.509, 9.170] },
   { id: "m_tr3", scope: "milan", type: "transfer-warn", color: "#DC2626", dash: "8, 6", points: [[45.5295, 9.1398], [45.4451, 9.2767]], label: "12/25早约车去LIN · 30km · 35min (€13–16/人)", labelPos: [45.492, 9.222] },
 
-  { id: "m_d1", scope: "milan", day: "day1", type: "sight", color: "#C2412D", points: [[45.4859, 9.2043], [45.4642, 9.1900], [45.4654, 9.1862], [45.4514, 9.1765]] },
-  { id: "m_d2", scope: "milan", day: "day2", type: "sight", color: "#D97706", points: [[45.5295, 9.1398], [45.4642, 9.1900], [45.4705, 9.1793], [45.4659, 9.1709], [45.4781, 9.1240], [45.4806, 9.1879], [45.4814, 9.1763]] },
+  { id: "m_d1", scope: "milan", day: "day1", type: "sight", color: "#C2412D", points: [[45.4859, 9.2043], [45.4642, 9.1900], [45.4514, 9.1765]] },
+  { id: "m_d2", scope: "milan", day: "day2", type: "sight", color: "#D97706", points: [[45.5295, 9.1398], [45.4642, 9.1900], [45.4705, 9.1793], [45.4806, 9.1879], [45.4814, 9.1763]] },
 
   { id: "a_tr1", scope: "amsterdam", type: "transfer", color: "#0F766E", dash: "8, 6", points: [[52.3105, 4.7683], [52.3106, 4.9462]], label: "AMS↔酒店 · 13km · NS直达15min (€5/人)", labelPos: [52.309, 4.857] },
   { id: "a_tr2", scope: "amsterdam", type: "transfer", color: "#0F766E", dash: "5, 5", points: [[52.3106, 4.9462], [52.3791, 4.9003]], label: "M54进城 · 15min直达中心", labelPos: [52.345, 4.926] },
 
-  { id: "a_d3", scope: "amsterdam", day: "day3", type: "sight", color: "#D97706", points: [[52.3106, 4.9462], [52.3584, 4.8811], [52.3578, 4.8828], [52.3770, 4.8975], [52.3694, 4.8919]] },
-  { id: "a_d4", scope: "amsterdam", day: "day4", type: "sight", color: "#2563EB", points: [[52.3144, 4.9419], [52.3660, 4.9125], [52.3600, 4.8852], [52.3579, 4.8918], [52.3702, 4.8837], [52.3638, 4.8825], [52.3669, 4.8682], [52.3743, 4.8993]] },
-  { id: "a_d5", scope: "amsterdam", day: "day5", type: "sight", color: "#059669", points: [[52.3688, 4.8891], [52.3705, 4.8915], [52.3746, 4.8942], [52.3748, 4.9001], [52.3791, 4.9003]] }
+  { id: "a_d3", scope: "amsterdam", day: "day3", type: "sight", color: "#D97706", points: [[52.3106, 4.9462], [52.3578, 4.8828], [52.3770, 4.8975], [52.3694, 4.8919]] },
+  { id: "a_d4", scope: "amsterdam", day: "day4", type: "sight", color: "#2563EB", points: [[52.3144, 4.9419], [52.3600, 4.8852], [52.3584, 4.8811], [52.3702, 4.8837], [52.3669, 4.8682], [52.3743, 4.8993]] },
+  { id: "a_d5", scope: "amsterdam", day: "day5", type: "sight", color: "#059669", points: [[52.3688, 4.8891], [52.3746, 4.8942], [52.3748, 4.9001], [52.3791, 4.9003]] }
 ];
 
 const BOOKING_CHECKLIST = [
-  { id: "bk_vangogh", tier: "now", title: "梵高博物馆 Van Gogh Museum（12/25 下午场）", placeId: "vangogh", deadline: "今天（12/9）立刻查票", price: "~€22 / 人", desc: "强制官网按时段预约，现场不卖票且城市卡无效！目标抢 12/25 15:00 或 15:30 场次；若当天售罄，立刻看 12/26 或 12/27 并调整行程。", url: "https://www.vangoghmuseum.nl/en/visit/tickets-and-ticket-prices" },
+  { id: "bk_vangogh", tier: "now", title: "梵高博物馆 Van Gogh Museum（已定 12/26 下午 14:15）", placeId: "vangogh", deadline: "立刻付款锁票！", price: "~€22 / 人", desc: "点击右侧按钮直达官方购票页 tickets.vangoghmuseum.com，直接选 2026-12-26 14:15 场次买 4 张票！", url: "https://tickets.vangoghmuseum.com/" },
   { id: "bk_xmas_dinner", tier: "now", title: "12/25 圣诞夜阿姆晚餐（印尼米饭桌 Rijsttafel 4人桌）", placeId: "rijsttafel", deadline: "今天–明天尽早订桌", price: "约 €38–50 / 人", desc: "12月25日阿姆市区不订位极难找到 4 人桌！优先查 Kantjil & de Tijger、Sampurna、Blauw 或 Tempo Doeloe 官网。", url: "https://www.kantjil.nl/" },
-  { id: "bk_last_supper", tier: "now", title: "【可选冲刺】达·芬奇《最后的晚餐》（12/23晚或12/24上午）", placeId: "last_supper", deadline: "12/16（下周三）赫尔辛基时间 13:00 抢最后余票", price: "~€15 / 人", desc: "官方每周三意大利中午 12:00（芬兰 13:00）放下一周余票。实名制+提前30分钟核验护照，抢不到就跳过。", url: "https://cenacolovinciano.org/" },
-  { id: "bk_micropia", tier: "week", title: "ARTIS-Micropia 微生物博物馆（12/26 上午）", placeId: "micropia", deadline: "本周订好时段票", price: "~€18–22 / 人", desc: "同事强烈推荐！12/26 节礼日开放（约 09:00/10:00–17:00），提前官网买比现场更便宜且保证入场。", url: "https://www.artis.nl/en/artis-micropia" },
   { id: "bk_light_cruise", tier: "week", title: "阿姆斯特丹灯光节运河游船（12/25 约 18:15 场）", placeId: "light_festival", deadline: "本周锁定暖气全景船", price: "约 €25–32 / 人", desc: "圣诞夜黄金时段游船很抢手，务必选【有暖气+玻璃顶+含酒水/热饮】的船只。", url: "https://amsterdamlightfestival.com/" },
   { id: "bk_duomo", tier: "week", title: "米兰大教堂登顶套票 Duomo Rooftop（12/24 上午）", placeId: "duomo", deadline: "本周内官网预订", price: "楼梯约€16 / 电梯约€26", desc: "强烈建议登顶！平安夜上午光线好，选电梯或楼梯 Rooftop Pass，省去现场排队。", url: "https://www.duomomilano.it/" },
-  { id: "bk_rijks", tier: "week", title: "荷兰国家博物馆 Rijksmuseum（12/26 下午）", placeId: "rijksmuseum", deadline: "本周预约时段", price: "约 €22.50 / 人", desc: "全年无休（12/25–26 照常开），但强制线上预约入场时间，现场票经常在上午售罄。", url: "https://www.rijksmuseum.nl/en/tickets" },
-  { id: "bk_heineken", tier: "week", title: "喜力啤酒体验馆 Heineken Experience（12/26 下午）", placeId: "heineken", deadline: "本周预订下午场", price: "约 €23–25 / 人", desc: "节礼日周末下午与傍晚场次很快卖光，提前网购含 2 杯生啤门票直接进。", url: "https://www.heinekenexperience.com/" },
-  { id: "bk_stadiums", tier: "week", title: "【球迷选订】圣西罗球场（12/24） & 克鲁伊夫球场（12/26）", placeId: "sansiro", deadline: "本周核对节日开放表并下单", price: "约 €20–35 / 人", desc: "克鲁伊夫球场就在酒店隔壁且强制无现金官网预约；圣西罗注意查 12/24 平安夜提前闭馆时间。", url: "https://www.johancruijffarena.nl/en/stadium-tours" },
+  { id: "bk_rijks", tier: "week", title: "荷兰国家博物馆 Rijksmuseum（12/26 上午 11:00）", placeId: "rijksmuseum", deadline: "本周预约上午场", price: "约 €22.50 / 人", desc: "全年无休，12/26 上午逛完步行 3 分钟无缝接 14:15 梵高博物馆！", url: "https://www.rijksmuseum.nl/en/tickets" },
+  { id: "bk_stadiums", tier: "week", title: "【可选】酒店隔壁克鲁伊夫球场参观（12/26 早场）", placeId: "arena_stadium", deadline: "想去的话本周官网预约", price: "约 €20–25 / 人", desc: "就在酒店步行 4 分钟处，强制无现金官网预约。", url: "https://www.johancruijffarena.nl/en/stadium-tours" },
   { id: "bk_taxi_lin", tier: "week", title: "12/25 早上 08:00 酒店 → LIN 机场预约用车", placeId: "lin", deadline: "12/23 入住时联系前台或 App 预约", price: "€50–65 / 车（人均 €13–16）", desc: "圣诞节早上米兰公交缩减，4个人直接约大车（XL）35分钟直达机场最稳。", url: "https://www.apptaxi.it/" }
 ];
 
@@ -2273,8 +2126,8 @@ function renderMapAndDock() {
   if (currentScope === "europe") {
     const hubs = [
       { name: "起 · 赫尔辛基出发/返程 (HEL)", cls: "hub-hel", lat: 60.3172, lng: 24.9633, action: () => openDetail("hel") },
-      { name: "1 · 米兰 #1–#12（点击放大城市路线 →）", cls: "hub-milan", lat: 45.4642, lng: 9.1900, action: () => switchScope("milan") },
-      { name: "2 · 阿姆斯特丹 #13–#31（点击放大城市路线 →）", cls: "hub-ams", lat: 52.3680, lng: 4.9000, action: () => switchScope("amsterdam") }
+      { name: "1 · 米兰 #1–#9（点击放大城市路线 →）", cls: "hub-milan", lat: 45.4642, lng: 9.1900, action: () => switchScope("milan") },
+      { name: "2 · 阿姆斯特丹 #10–#24（点击放大城市路线 →）", cls: "hub-ams", lat: 52.3680, lng: 4.9000, action: () => switchScope("amsterdam") }
     ];
     hubs.forEach(h => {
       const m = L.marker([h.lat, h.lng], {
@@ -2751,8 +2604,8 @@ function buildLogisticsHtml() {
       <tbody>
         <tr><td><strong>12/23 (周三)</strong></td><td>米兰</td><td>全城正常营业，圣诞前最后热闹采购夜（Uniqlo、商场、Navigli 酒吧全开至晚间）。</td><td>从赫尔辛基落地后别耽搁，晚上看 Duomo 圣诞树+运河区吃意餐微醺。</td></tr>
         <tr><td><strong>12/24 (平安夜)</strong></td><td>米兰</td><td>Uniqlo 约 18:00 关门；Eataly 约 19:00 关门；不少意餐馆晚上关闭或只做预定套餐。</td><td>购物与大教堂登顶全放白天；晚上要么提前订意餐，要么去<strong>米兰华人街</strong>稳妥大吃一顿。</td></tr>
-        <tr><td><strong>12/25 (圣诞节)</strong></td><td>米兰 → 阿姆</td><td>米兰公交缩减；阿姆 <strong>梵高馆/国家馆/Micropia 均开(至17:00)</strong>；ABC书店闭店；多数餐厅需预约。</td><td>早上约车去 LIN；下午冲梵高+圣诞集市+灯光节船；<strong>圣诞夜 4 人晚餐务必提前订桌！</strong></td></tr>
-        <tr><td><strong>12/26 (节礼日)</strong></td><td>阿姆斯特丹</td><td><strong>Micropia / 国家馆 / 喜力馆全开</strong>；ABC 书店 12–18 点开；Uniqlo 11–18 点开；<strong>Albert Cuyp 露天集市关闭！</strong></td><td>别去 Albert Cuyp 集市扑空！专心玩 Micropia + 市区博物馆/啤酒馆 + 九小街 + 红灯区。</td></tr>
+        <tr><td><strong>12/25 (圣诞节)</strong></td><td>米兰 → 阿姆</td><td>米兰公交缩减；阿姆博物馆广场圣诞集市 & 灯光节均开；ABC书店闭店；多数餐厅需预约。</td><td>早上约车去 LIN；下午松弛逛圣诞集市 + 灯光节游船；<strong>圣诞夜 4 人晚餐务必提前订桌！</strong></td></tr>
+        <tr><td><strong>12/26 (节礼日)</strong></td><td>阿姆斯特丹</td><td><strong>国家博物馆 / 梵高博物馆 (已定14:15) 均全天开</strong>；<strong>Albert Cuyp 露天集市关闭！</strong></td><td>上午国家博物馆 → 14:15 梵高博物馆 → 傍晚九小街小吃 + Foodhallen + 红灯区！</td></tr>
         <tr><td><strong>12/27 (周日)</strong></td><td>阿姆 → 赫尔辛基</td><td>圣诞假期结束，商铺百货（ABC、Uniqlo、Rituals、Bijenkorf、Zeedijk）全部正常开；<strong>Albert Cuyp 集市周日照例关闭</strong>。</td><td>最佳扫货日！买齐手信后 15:45 回酒店取箱去机场，22:25 返回赫尔辛基。</td></tr>
       </tbody>
     </table>
