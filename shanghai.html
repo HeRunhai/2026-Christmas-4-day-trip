@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2027 上海个人办事与购物攻略 · 虹桥T2 → 乐平北</title>
+  <meta name="description" content="2027年1月24–26日上海3天2晚个人行程：虹桥T2落地、中山公园住宿、皮肤病医院点痣与毛周角化循证指南、工行办卡、洗碗机体验、青浦奥莱167cm穿搭增高鞋羽绒服与上海南站直达乐平北高铁。" />
+  <meta property="og:title" content="2027 上海 3天2晚个人全能攻略 · 办事 × 变帅 × 返乡" />
+  <meta property="og:description" content="虹桥T2 → 中山公园大本营 → 皮肤科/工行/洗碗机/青浦奥莱/郑远元 → 上海南站高铁直达乐平北" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.92);
+      --surface: #FFFFFF;
+      --surface-sub: #F6F7F9;
+      --ink: #0F172A;
+      --ink-2: #334155;
+      --ink-3: #64748B;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+
+      --brand: #0F766E;
+      --brand-soft: #CCFBF1;
+      --accent: #0369A1;
+      --accent-soft: #E0F2FE;
+      --warm: #C2410C;
+      --warm-soft: #FFEDD5;
+      --urgent: #DC2626;
+      --urgent-soft: #FEF2F2;
+      --warn: #D97706;
+      --warn-soft: #FFFBEB;
+      --ok: #059669;
+      --ok-soft: #ECFDF5;
+      --purple: #7E22CE;
+      --purple-soft: #F3E8FF;
+
+      --shadow-dock: 0 12px 40px rgba(15, 23, 42, 0.14), 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-pill: 0 8px 24px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-pin: 0 4px 12px rgba(15, 23, 42, 0.22), 0 1px 3px rgba(15, 23, 42, 0.12);
+      --shadow-modal: 0 24px 64px rgba(15, 23, 42, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: "Plus Jakarta Sans", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
+      color: var(--ink); background: #E5E7EB; font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font-family: inherit; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .map-viewport { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    #sh-map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+    /* Zoom Dock */
+    .map-zoom-dock {
+      position: absolute; right: 16px; bottom: 24px; z-index: 600;
+      background: var(--glass-bg); backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-pill);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .zoom-btn {
+      width: 38px; height: 38px; border: none; background: transparent; color: var(--ink);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s;
+    }
+    .zoom-btn:hover { background: rgba(15, 23, 42, 0.06); }
+    .zoom-btn + .zoom-btn { border-top: 1px solid var(--border); }
+
+    /* Layer Switcher */
+    .layer-switcher {
+      position: absolute; top: 16px; right: 16px; z-index: 650;
+      background: var(--glass-bg); backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border); border-radius: 999px; padding: 4px;
+      display: flex; gap: 2px; box-shadow: var(--shadow-pill);
+    }
+    .layer-btn {
+      border: none; background: transparent; color: var(--ink-3);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.16s;
+    }
+    .layer-btn:hover { color: var(--ink); }
+    .layer-btn.active { background: var(--ink); color: #fff; }
+
+    /* Top-Center Contextual Nav */
+    .context-nav-wrap {
+      position: absolute; top: 16px; left: calc(384px + 28px); right: 280px; z-index: 640;
+      display: flex; justify-content: center; pointer-events: none;
+      transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .map-viewport.dock-collapsed .context-nav-wrap { left: 72px; }
+    .context-pill {
+      pointer-events: auto; background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border); border-radius: 999px; padding: 5px;
+      box-shadow: var(--shadow-pill); display: inline-flex; align-items: center; gap: 6px;
+      max-width: 100%; overflow-x: auto; scrollbar-width: none;
+    }
+    .context-pill::-webkit-scrollbar { display: none; }
+    .ctx-btn-primary {
+      border: none; background: var(--ink); color: #fff; padding: 7px 14px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .ctx-btn-primary:hover { background: #1E293B; }
+    .ctx-btn-ghost {
+      border: none; background: transparent; color: var(--ink-2); padding: 7px 12px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .ctx-btn-ghost:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink); }
+
+    /* Left Floating Glass Dock */
+    .dock-expand-fab {
+      position: absolute; top: 16px; left: 16px; z-index: 700;
+      border: 1px solid var(--border); background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%); color: var(--ink);
+      padding: 9px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; box-shadow: var(--shadow-pill); display: none; align-items: center; gap: 6px;
+    }
+    .map-viewport.dock-collapsed .dock-expand-fab { display: inline-flex; }
+
+    .left-dock {
+      position: absolute; top: 16px; left: 16px; bottom: 16px; width: 384px; z-index: 680;
+      background: var(--glass-bg); backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.72); box-shadow: var(--shadow-dock);
+      border-radius: 22px; display: flex; flex-direction: column; overflow: hidden;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .map-viewport.dock-collapsed .left-dock { transform: translateX(-420px); opacity: 0; pointer-events: none; }
+
+    .dock-header { padding: 14px 16px 12px; border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, 0.68); }
+    .dock-brand-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .dock-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+    .dock-sub { font-size: 11.5px; color: var(--ink-3); font-weight: 600; margin-top: 2px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .chunyun-tag { color: var(--urgent); font-weight: 800; }
+
+    .icon-circle-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92); color: var(--ink-2); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .icon-circle-btn:hover { background: #fff; color: var(--ink); }
+
+    /* 5-Topic Segmented Navigation */
+    .dock-seg-nav {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: rgba(15, 23, 42, 0.06); padding: 3px; border-radius: 12px; gap: 2px; margin-bottom: 10px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--ink-3); padding: 6px 2px;
+      border-radius: 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px; transition: all 0.16s;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1); }
+    .seg-badge { background: var(--urgent); color: #fff; font-size: 9.5px; font-weight: 800; padding: 1px 4px; border-radius: 999px; }
+
+    .filter-row { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.88); color: var(--ink-3);
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .filter-pill:hover { color: var(--ink); background: #fff; }
+    .filter-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .dock-list { flex: 1; overflow-y: auto; padding: 10px 12px 20px; display: flex; flex-direction: column; gap: 8px; }
+    .group-divider {
+      position: sticky; top: -10px; z-index: 5; background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px); padding: 7px 6px; font-size: 11.5px; font-weight: 800;
+      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+    }
+    .group-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+    .stop-card {
+      background: rgba(255, 255, 255, 0.95); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 11px; cursor: pointer; display: grid; grid-template-columns: 38px 1fr; gap: 10px;
+      align-items: flex-start; transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+    }
+    .stop-card:hover { border-color: var(--border-strong); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); transform: translateY(-1px); }
+    .stop-card.is-active { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.18); }
+
+    .stop-thumb {
+      width: 38px; height: 38px; border-radius: 11px; background: var(--surface-sub);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .stop-seq-mini {
+      position: absolute; top: -5px; left: -5px; min-width: 17px; height: 17px; padding: 0 4px;
+      border-radius: 999px; font-size: 10px; font-weight: 800; color: #fff; background: var(--ink);
+      display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff;
+    }
+    .stop-seq-mini.u-now { background: var(--urgent); }
+    .stop-seq-mini.u-week { background: var(--warn); }
+    .stop-seq-mini.u-base { background: var(--brand); }
+
+    .stop-body { min-width: 0; }
+    .stop-meta-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .stop-day { font-size: 11px; font-weight: 700; color: var(--ink-3); }
+    .stop-title { font-size: 13.5px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stop-teaser {
+      font-size: 12px; color: var(--ink-2); line-height: 1.42; margin-top: 3px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; line-height: 1.3; white-space: nowrap;
+    }
+    .badge-now { background: var(--urgent-soft); color: var(--urgent); border: 1px solid #FECACA; }
+    .badge-week { background: var(--warn-soft); color: #B45309; border: 1px solid #FDE68A; }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid #A7F3D0; }
+    .badge-brand { background: var(--brand-soft); color: var(--brand); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-day { background: #F1F5F9; color: #334155; }
+
+    /* Landmark Map Pins */
+    .landmark-pin-wrap { background: transparent; border: none; }
+    .landmark-pin {
+      display: flex; flex-direction: column; align-items: center; cursor: pointer;
+      transform: translate(-50%, -22px); transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .landmark-pin:hover { transform: translate(-50%, -25px) scale(1.08); }
+    .pin-squircle {
+      width: 40px; height: 40px; border-radius: 13px; background: #fff;
+      border: 2px solid rgba(15, 23, 42, 0.14); box-shadow: var(--shadow-pin);
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .pin-squircle.u-now { border-color: var(--urgent); }
+    .pin-squircle.u-week { border-color: var(--warn); }
+    .pin-squircle.u-base { border-color: var(--brand); background: #F0FDFA; }
+    .pin-squircle.u-now::after {
+      content: ""; position: absolute; inset: -6px; border-radius: 16px;
+      border: 2px solid var(--urgent); animation: pinPulse 1.9s infinite; pointer-events: none;
+    }
+    @keyframes pinPulse { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(1.32); opacity: 0; } }
+
+    .pin-num-badge {
+      position: absolute; top: -7px; left: -7px; min-width: 20px; height: 20px; padding: 0 5px;
+      border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25); line-height: 1;
+    }
+    .pin-num-badge.u-now { background: var(--urgent); }
+    .pin-num-badge.u-week { background: var(--warn); }
+    .pin-num-badge.u-base { background: var(--brand); }
+
+    .pin-label {
+      margin-top: 3px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px);
+      color: var(--ink); padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      white-space: nowrap; border: 1px solid rgba(15, 23, 42, 0.1); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
+
+    .route-pill-icon { background: transparent; border: none; }
+    .route-pill {
+      display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.96);
+      color: var(--ink); border: 1.5px solid var(--brand); border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; font-weight: 800; white-space: nowrap;
+      box-shadow: var(--shadow-pill); transform: translate(-50%, -50%);
+    }
+
+    /* Popup */
+    .leaflet-popup-content-wrapper { border-radius: 16px !important; padding: 0 !important; overflow: hidden; box-shadow: var(--shadow-modal) !important; border: 1px solid var(--border); }
+    .leaflet-popup-content { margin: 0 !important; width: 292px !important; }
+    .popup-accent-bar { height: 4px; width: 100%; background: var(--brand); }
+    .popup-card { padding: 13px 15px 14px; font-family: inherit; }
+    .popup-header { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .popup-title { font-size: 15px; font-weight: 800; color: var(--ink); margin-bottom: 2px; }
+    .popup-teaser { font-size: 12.5px; color: var(--ink-2); line-height: 1.48; margin-bottom: 9px; }
+    .popup-transit { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; font-size: 11.5px; color: var(--ink-2); margin-bottom: 10px; }
+    .popup-btn { width: 100%; border: none; background: var(--ink); color: #fff; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .popup-btn:hover { background: #1E293B; }
+
+    /* Right Detail Sheet */
+    .detail-sheet {
+      position: absolute; top: 16px; right: 16px; bottom: 16px; width: 456px; z-index: 820;
+      background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 22px; box-shadow: var(--shadow-modal);
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .detail-sheet.open { display: flex; }
+    .detail-hero { padding: 16px 20px 18px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, #F0FDFA 0%, #E0F2FE 100%); }
+    .detail-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .pill-btn {
+      border: 1px solid var(--border-strong); background: rgba(255, 255, 255, 0.94); color: var(--ink);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-btn:hover { background: #fff; text-decoration: none; }
+    .detail-hero-head { display: flex; align-items: flex-start; gap: 12px; }
+    .detail-landmark-box { width: 48px; height: 48px; border-radius: 14px; background: #fff; border: 1px solid var(--border); box-shadow: var(--shadow-pin); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .detail-title { font-size: 18.5px; font-weight: 800; margin: 0 0 3px; line-height: 1.25; }
+    .detail-subtitle { font-size: 12.5px; color: var(--ink-3); }
+    .detail-tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+
+    .detail-body { padding: 16px 20px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 13px; }
+    .detail-meta-strip { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: var(--surface-sub); border: 1px solid var(--border); border-radius: 12px; font-size: 12px; align-items: center; }
+    .alert-box { border-radius: 14px; padding: 13px 15px; border: 1.5px solid; font-size: 12.5px; line-height: 1.55; }
+    .alert-box.now { background: var(--urgent-soft); border-color: #FCA5A5; color: #7F1D1D; }
+    .alert-box.week { background: var(--warn-soft); border-color: #FCD34D; color: #78350F; }
+    .alert-box.ok { background: var(--ok-soft); border-color: #6EE7B7; color: #064E3B; }
+    .detail-section { background: #FCFCFD; border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px; }
+    .detail-section h4 { margin: 0 0 7px; font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .detail-section p, .detail-section li { font-size: 13px; line-height: 1.62; color: var(--ink-2); margin: 0; }
+    .detail-section ul { margin: 0; padding-left: 18px; }
+    .detail-section li + li { margin-top: 5px; }
+    .detail-footer { padding: 11px 18px; border-top: 1px solid var(--border); background: #fff; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Editorial Overlays */
+    .editorial-backdrop {
+      position: fixed; inset: 0; z-index: 900; background: rgba(15, 23, 42, 0.44);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .editorial-backdrop.open { display: flex; }
+    .editorial-modal {
+      background: rgba(250, 250, 248, 0.98); width: 100%; max-width: 1060px; max-height: 90vh;
+      border-radius: 24px; box-shadow: var(--shadow-modal); border: 1px solid rgba(255, 255, 255, 0.8);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .editorial-topbar { padding: 14px 22px; border-bottom: 1px solid var(--border); background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .editorial-tabs { display: flex; gap: 4px; background: var(--surface-sub); padding: 4px; border-radius: 999px; border: 1px solid var(--border); overflow-x: auto; }
+    .editorial-scroll { flex: 1; overflow-y: auto; padding: 22px 26px 40px; }
+
+    .section-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #134E4A 58%, #0369A1 100%);
+      color: #fff; border-radius: 18px; padding: 22px 24px; margin-bottom: 20px;
+    }
+    .section-hero h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+    .section-hero p { margin: 0; font-size: 13.5px; color: #CBD5E1; line-height: 1.58; }
+
+    .progress-wrap { margin-top: 14px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; height: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #34D399, #10B981); border-radius: 999px; transition: width 0.3s ease; }
+    .progress-label { margin-top: 6px; font-size: 12px; font-weight: 700; color: #A7F3D0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .info-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    .info-card h3 { margin: 0 0 8px; font-size: 15px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .info-card p, .info-card li { font-size: 13px; color: var(--ink-2); line-height: 1.62; }
+    .info-card ul { margin: 6px 0 0; padding-left: 18px; }
+    .info-card li + li { margin-top: 4px; }
+
+    .check-item { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px 16px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; }
+    .check-item.done { opacity: 0.56; background: #F8FAFC; }
+    .check-item.done .check-title { text-decoration: line-through; }
+    .check-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--ok); cursor: pointer; flex-shrink: 0; }
+    .check-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .check-desc { font-size: 13px; color: var(--ink-2); line-height: 1.52; margin-bottom: 8px; }
+
+    .spec-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); font-size: 13px; margin-bottom: 20px; }
+    .spec-table th, .spec-table td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; line-height: 1.55; }
+    .spec-table th { background: var(--surface-sub); font-weight: 800; }
+
+    @media (max-width: 820px) {
+      .context-nav-wrap { left: 12px; right: 12px; top: 12px; justify-content: flex-start; }
+      .layer-switcher { top: 60px; right: 12px; }
+      .map-zoom-dock { right: 12px; bottom: 44vh; }
+      .left-dock { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 40vh; border-radius: 20px; }
+      .map-viewport.dock-collapsed .left-dock { transform: translateY(45vh); }
+      .dock-expand-fab { top: auto; bottom: 16px; left: 50%; transform: translateX(-50%); }
+      .detail-sheet { top: 8vh; left: 0; right: 0; bottom: 0; width: 100%; border-radius: 22px 22px 0 0; }
+      .editorial-backdrop { padding: 0; }
+      .editorial-modal { max-height: 100vh; height: 100vh; border-radius: 0; }
+      .editorial-scroll { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="map-viewport" id="map-viewport">
+  <div id="sh-map"></div>
+
+  <div class="context-nav-wrap">
+    <div class="context-pill" id="context-pill">
+      <button class="ctx-btn-primary" onclick="fitAllStops(false)">全景重置（虹桥 ↔ 中山公园 ↔ 奥莱 ↔ 南站）</button>
+      <button class="ctx-btn-ghost" onclick="focusCoreBase()">聚焦中山公园大本营</button>
+      <button class="ctx-btn-ghost" onclick="openEditorial('todo')">春运抢票 & 挂号清单</button>
+    </div>
+  </div>
+
+  <div class="layer-switcher">
+    <button class="layer-btn active" data-layer="google">谷歌街道</button>
+    <button class="layer-btn" data-layer="satellite">卫星混合</button>
+    <button class="layer-btn" data-layer="topo">地形备用</button>
+  </div>
+
+  <div class="map-zoom-dock">
+    <button class="zoom-btn" id="zoom-in-btn" title="放大" aria-label="放大">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="zoom-btn" id="zoom-out-btn" title="缩小" aria-label="缩小">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>
+    </button>
+  </div>
+
+  <button class="dock-expand-fab" id="dock-expand-btn">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    <span>展开上海行程</span>
+  </button>
+
+  <aside class="left-dock" id="left-dock">
+    <div class="dock-header">
+      <div class="dock-brand-row">
+        <div>
+          <div class="dock-title">2027 上海个人全能行程</div>
+          <div class="dock-sub">
+            <span>1/24 15:05 虹桥T2</span>
+            <span>→</span>
+            <span>1/26 乐平北</span>
+            <span class="chunyun-tag">· 腊月十七春运档</span>
+          </div>
+        </div>
+        <button class="icon-circle-btn" id="dock-collapse-btn" title="收起列表" aria-label="收起列表">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="dock-seg-nav">
+        <button class="seg-btn active" data-sheet="map">地图</button>
+        <button class="seg-btn" data-sheet="skin">皮肤科</button>
+        <button class="seg-btn" data-sheet="fashion">穿搭鞋</button>
+        <button class="seg-btn" data-sheet="homebank">卡&家电</button>
+        <button class="seg-btn" data-sheet="todo">待办 <span class="seg-badge" id="pending-count">0</span></button>
+      </div>
+
+      <div class="filter-row" id="filter-row">
+        <button class="filter-pill active" data-filter="all">全部 (10站)</button>
+        <button class="filter-pill" data-filter="day1">D1 1/24 周日落地</button>
+        <button class="filter-pill" data-filter="day2">D2 1/25 周一办事+奥莱</button>
+        <button class="filter-pill" data-filter="day3">D3 1/26 补逛→乐平</button>
+      </div>
+    </div>
+
+    <div class="dock-list" id="dock-list"></div>
+  </aside>
+
+  <section class="detail-sheet" id="detail-sheet" aria-label="站点详情">
+    <div class="detail-hero">
+      <div class="detail-topbar">
+        <button class="pill-btn" id="detail-close-btn">← 返回地图</button>
+        <button class="icon-circle-btn" id="detail-x-btn" aria-label="关闭">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="detail-hero-inner"></div>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+    <div class="detail-footer">
+      <button class="pill-btn" id="detail-prev-btn">← 上一站</button>
+      <button class="pill-btn" id="detail-locate-btn">在地图聚焦</button>
+      <button class="pill-btn" id="detail-next-btn">下一站 →</button>
+    </div>
+  </section>
+</div>
+
+<div class="editorial-backdrop" id="editorial-backdrop" role="dialog" aria-modal="true">
+  <div class="editorial-modal" id="editorial-modal">
+    <div class="editorial-topbar">
+      <button class="pill-btn" id="editorial-back-btn">← 返回地图</button>
+      <div class="editorial-tabs">
+        <button class="seg-btn" data-esheet="skin">点痣 & 毛周角化循证指南</button>
+        <button class="seg-btn" data-esheet="fashion">167cm 穿搭/增高鞋/200欧羽绒</button>
+        <button class="seg-btn" data-esheet="homebank">工行办卡 & 老家洗碗机</button>
+        <button class="seg-btn" data-esheet="todo">春运抢票 & 事前清单</button>
+      </div>
+      <button class="icon-circle-btn" id="editorial-x-btn" aria-label="关闭">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="editorial-scroll" id="editorial-scroll"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin=""></script>
+<script>
+// ==================== 1. WGS-84 -> GCJ-02 CONVERTER FOR PINPOINT CHINA MAPS ====================
+function outOfChina(lat, lng) {
+  return lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271;
+}
+function transformLat(x, y) {
+  let ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+  ret += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+  ret += (20.0 * Math.sin(y * Math.PI) + 40.0 * Math.sin(y / 3.0 * Math.PI)) * 2.0 / 3.0;
+  ret += (160.0 * Math.sin(y / 12.0 * Math.PI) + 320 * Math.sin(y * Math.PI / 30.0)) * 2.0 / 3.0;
+  return ret;
+}
+function transformLng(x, y) {
+  let ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+  ret += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+  ret += (20.0 * Math.sin(x * Math.PI) + 40.0 * Math.sin(x / 3.0 * Math.PI)) * 2.0 / 3.0;
+  ret += (150.0 * Math.sin(x / 12.0 * Math.PI) + 300.0 * Math.sin(x / 30.0 * Math.PI)) * 2.0 / 3.0;
+  return ret;
+}
+function wgs84ToGcj02(lat, lng) {
+  if (outOfChina(lat, lng)) return [lat, lng];
+  const a = 6378245.0, ee = 0.00669342162296594323;
+  let dLat = transformLat(lng - 105.0, lat - 35.0);
+  let dLng = transformLng(lng - 105.0, lat - 35.0);
+  const radLat = lat / 180.0 * Math.PI;
+  let magic = Math.sin(radLat);
+  magic = 1 - ee * magic * magic;
+  const sqrtMagic = Math.sqrt(magic);
+  dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
+  dLng = (dLng * 180.0) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
+  return [lat + dLat, lng + dLng];
+}
+
+// ==================== 2. DUO-TONE LANDMARK SVGS ====================
+const SVGS = {
+  plane: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  home: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 21v-6h6v6" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/></svg>`,
+  appliance: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.8"/><path d="M4 8h16" stroke="#0369A1" stroke-width="1.8"/><circle cx="8" cy="5.5" r="0.9" fill="#0369A1"/><circle cx="11" cy="5.5" r="0.9" fill="#0369A1"/><path d="M8 13h8M9 16h6" stroke="#0284C7" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+  spa: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 20c4.5 0 8-3 8-7.5C20 8.5 16 5 12 3 8 5 4 8.5 4 12.5 4 17 7.5 20 12 20z" fill="#DCFCE7" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v8M9 13l3 3 3-3" stroke="#059669" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  hospital: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  bank: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 9 12 3l9 6H3z" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 9v8M10 9v8M14 9v8M18 9v8M3 20h18" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  outlet: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 7h14l1 13H4L5 7z" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" stroke="#BE185D" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 13.5 11.5 15.5 15 11.5" stroke="#BE185D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  jacket: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 4 4 8v11h5v-7h6v7h5V8l-3-4-2 2H9L7 4z" fill="#EDE9FE" stroke="#6D28D9" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  train: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="14" rx="3" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8"/><path d="M5 11h14M8 21l2-4M16 21l-2-4" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="14" r="1" fill="#C2410C"/><circle cx="15" cy="14" r="1" fill="#C2410C"/></svg>`
+};
+
+// ==================== 3. SHANGHAI 3-DAY PERSONAL TRIP DATA (WGS-84) ====================
+const STOPS = [
+  {
+    id: "hongqiao_t2", order: 0, day: ["day1"], shortName: "虹桥T2落地", iconType: "plane", urgency: "ok", urgencyLabel: "1/24 周日 15:05 抵达",
+    name: "上海虹桥国际机场 T2 航站楼", address: "上海市闵行区申虹路（虹桥枢纽T2）",
+    lat: 31.1941, lng: 121.3266,
+    teaser: "15:05 落地后直接下楼坐地铁 2 号线，20 分钟直达中山公园大本营！",
+    transitShort: "地铁 2 号线（往浦东方向）5 站约 20 分钟 → 中山公园站",
+    whatIsIt: "本次回乡前的上海中转第一站。2027年1月24日是周日（农历腊月十七），刚好进入春运高峰。",
+    whatWeDo: [
+      "15:05 落地取行李，约 15:40 进地铁 2 号线（虹桥2号航站楼站）。",
+      "乘 5 站直达【中山公园站】（约 20 分钟，¥4），步行到酒店放行李轻装出门！"
+    ],
+    tips: [
+      "手机提前备好支付宝/微信乘车码，上海地铁全线直接扫码进站。",
+      "若箱子特别重直接打网约车到中山公园约 25 分钟（¥40–50）。"
+    ],
+    transitDetail: "2号线直连虹桥T2、中山公园、静安寺、南京西路，完全不用换乘。"
+  },
+  {
+    id: "zhongshan_hotel", order: 1, day: ["day1", "day2", "day3"], shortName: "住宿·中山公园", iconType: "home", urgency: "base", urgencyLabel: "神级选址 · 住2晚 (1/24–26)",
+    name: "推荐住宿大本营：中山公园商圈", address: "上海市长宁区长宁路 / 定西路（地铁2/3/4号线中山公园站）",
+    lat: 31.2182, lng: 121.4163,
+    teaser: "全上海最顺路的选址！2号线连虹桥T2+淮海路，3号线20分钟直达上海南站回乐平，步行10分钟到皮肤病医院！",
+    transitShort: "2号线20min连虹桥T2 · 3号线20min直达上海南站 · 步行10min到医院",
+    whatIsIt: "把你所有 7 件事全部串联起来的“天选落脚点”：下楼就是龙之梦京东洗碗机体验店和郑远元足疗，步行 10 分钟到上海市皮肤病医院和工行，且 2 号线/3 号线双轨覆盖机场、商圈和返乡高铁站。",
+    whatWeDo: [
+      "1/24（周日）16:15 办理入住（建议订 1/24–1/26 共 2 晚，周一工作日办事最从容）。",
+      "1/26（周二）上午退房把行李寄存酒店前台，逛完回酒店拿箱，坐 3 号线 20 分钟直达上海南站乘高铁回乐平！"
+    ],
+    tips: [
+      "推荐酒店（¥350–550/晚，干净安静）：全季酒店（中山公园店 / 延安西路店）、亚朵酒店（中山公园店）、桔子水晶或汉庭优佳。",
+      "注意 1 月下旬临近春节，建议提前 2–3 周锁可免费取消的房型。"
+    ],
+    transitDetail: "地铁 2 / 3 / 4 号线三线交汇，去你清单里的任何一站几乎都在 30 分钟内。"
+  },
+  {
+    id: "jd_dishwasher", order: 2, day: ["day1"], shortName: "京东洗碗机体验", iconType: "appliance", urgency: "ok", urgencyLabel: "1/24 下午 16:40 顺路逛",
+    name: "京东电器城市旗舰店（长宁龙之梦 B1）", address: "上海市长宁区长宁路1018号 龙之梦城市生活中心 B1层",
+    lat: 31.2186, lng: 121.4158,
+    teaser: "5000㎡ 一站式实机对比西门子、方太、美的、海尔洗碗机！看好型号直接网购寄乐平包安装。",
+    transitShort: "就在中山公园地铁口！酒店步行 3 分钟即达",
+    whatIsIt: "上海首家京东电器城市旗舰店，厨电区非常全，可以亲手拉开碗篮试放炒锅、看喷淋臂和烘干结构，而且线上线下同价。",
+    whatWeDo: [
+      "1/24 放完行李趁周日下午 16:40–18:00 逛 1 小时，重点实机对比【西门子（全能舱/晶蕾）、方太（气泡洗）、美的（GX3000/万向洗）、海尔（双面洗）】。",
+      "重点让导购演示：1) 能不能轻松放下家里的大炒锅？ 2) 独立式 vs 嵌入式高度差多少？ 3) 江西老家县城（乐平）售后和上门免费改橱柜政策。"
+    ],
+    tips: [
+      "去之前一定让乐平家里人拍厨房全景视频 + 量好橱柜台面下净高/净宽/净深！",
+      "强烈建议选 13–16 套大容量 + 自动开门/热风烘干（江西冬季潮湿，纯余温烘干容易闷水汽）。",
+      "看完别在上海买现货，记下型号直接在京东/天猫叠国补（如有）下单寄乐平老家包安装！"
+    ],
+    transitDetail: "就在住宿商圈核心，步行 3 分钟。"
+  },
+  {
+    id: "zhengyuanyuan", order: 3, day: ["day1"], shortName: "郑远元足疗+宵夜", iconType: "spa", urgency: "ok", urgencyLabel: "1/24 晚上落地解乏必去",
+    name: "郑远元修脚房（定西路 / 长宁路店）", address: "上海市长宁区定西路美食街 / 长宁路周边（多家分店）",
+    lat: 31.2145, lng: 121.4182,
+    teaser: "长途飞回国后最爽的平价回血！美团团购 ¥59–¥128 修脚+足疗+肩颈，按完吃定西路美食！",
+    transitShort: "龙之梦步行 6 分钟即达定西路美食街",
+    whatIsIt: "国民平价足疗修脚连锁（注意正确字是“郑远元”），明码标价不套路，定西路一带晚上宵夜和按摩店扎堆，特别适合落地第一晚彻底解乏。",
+    whatWeDo: [
+      "1/24 晚饭（在定西路吃顿热乎火锅/本帮菜/烧烤）后，约 20:30 去按 60–90 分钟足疗+肩颈，把坐长途飞机的水肿和腰酸全按散。",
+      "打开美团/大众点评直接搜“郑远元 中山公园/定西路”，看实时评分和团购券（通常 60 分钟 ¥69–¥98，90 分钟 ¥108–¥138）。"
+    ],
+    tips: [
+      "如果第二天（周一）打算做腿部/脚部皮肤科检查或点痣，当晚按完顺便早点睡，别熬夜影响第二天挂早号。",
+      "备选平价连锁：康友足道、大桶大（环境更好一点，团购 ¥120–160）。"
+    ],
+    transitDetail: "离酒店步行 5–8 分钟，按完溜达回酒店睡觉。"
+  },
+  {
+    id: "skin_hospital", order: 4, day: ["day2"], shortName: "皮肤病医院·点痣", iconType: "hospital", urgency: "now", urgencyLabel: "提前1–2周公众号挂 1/25 周一号！",
+    name: "上海市皮肤病医院（武夷路院区）", address: "上海市长宁区武夷路238号（公立三甲皮肤专科）",
+    lat: 31.2127, lng: 121.4216,
+    teaser: "1/25（周一）08:00 第一站！步行 10 分钟直达，一次搞定【激光点痣】+【毛周角化开药】！",
+    transitShort: "中山公园酒店步行 10 分钟（800米）直达门口",
+    whatIsIt: "上海顶级的公立三甲皮肤病专科医院，武夷路院区刚好就在中山公园旁边。相比综合医院，这里皮肤科分科极细、自制药膏（如尿素维E乳膏等）极其便宜好用！",
+    whatWeDo: [
+      "一定要挂 **1/25（周一工作日）早上 08:00–09:00** 的号（周日激光治疗名额少或不开！）。",
+      "需要挂两个相关号（或先挂医学美容科/皮肤外科一起咨询）：1)【皮肤外科 / 医学美容科】评估痣的良恶性并做 CO2 激光点痣；2)【皮肤内科】看毛周角化（鸡皮肤），顺便让医生按循证方案开一盒国内白菜价处方药带回老家和芬兰（20%尿素维E乳膏 + 0.025%维A酸乳膏/阿达帕林凝胶 + 水杨酸软膏，全套才几十块钱！）。"
+    ],
+    tips: [
+      "挂号渠道：提前 7–14 天在微信搜【上海市皮肤病医院】公众号 → 选择【武夷路院区】预约。",
+      "点痣时机超妙：1/25 周一点完，1/26 回乐平老家正好在家避光休养 5–7 天不沾水、不暴晒，完美避开反黑！",
+      "备选三甲：复旦大学附属华山医院（静安总院，2号线两站即达，但号源更难抢）。详细毛周角化权威医学方案见顶部【皮肤科】面板！"
+    ],
+    transitDetail: "从中山公园步行 10 分钟即到；看完大约 10:00，顺路步行去旁边的工商银行。"
+  },
+  {
+    id: "icbc_bank", order: 5, day: ["day2"], shortName: "工商银行办卡", iconType: "bank", urgency: "week", urgencyLabel: "1/25 周一 10:30 工作日办理",
+    name: "中国工商银行（长宁支行 / 中山公园网点）", address: "上海市长宁区长宁路 / 愚园路沿线网点（工作日 09:00–17:00）",
+    lat: 31.2165, lng: 121.4188,
+    teaser: "无国内社保海外党办卡攻略：主推免年费+境外1%返现的【宇宙星座简约白金卡】！",
+    transitShort: "从皮肤病医院步行 7 分钟即到",
+    whatIsIt: "专门安排在 **1/25（周一工作日）上午** 去工行大网点（周日不少网点仅办基础业务或信贷经理不在）。",
+    whatWeDo: [
+      "提前准备材料：身份证原件、护照、芬兰在读证明/学生证、奖学金或收入流水，以及提前转入工行的一笔定期/理财资产（“搬砖”升星级，大幅提升无社保下卡率）。",
+      "到网点先找大堂/客户经理说明自己是海外在读博士+工行资产客户，申请【宇宙星座信用卡（简约白金版，1+1银联+Visa）】，避开年费 ¥2000 的环球旅行大白金！"
+    ],
+    tips: [
+      "切忌在无资产记录时直接手机盲申秒拒（容易进灰名单）；详情见顶部【卡&家电】完整办卡避坑攻略。",
+      "记得顺便核对国内手机号漫游和工行 App U盾/密码器在芬兰能否正常接收验证码。"
+    ],
+    transitDetail: "紧邻中山公园与武夷路，办完约 11:30，吃顿午饭出发去青浦奥莱！"
+  },
+  {
+    id: "qingpu_outlets", order: 6, day: ["day2"], shortName: "青浦奥莱·大买特买", iconType: "outlet", urgency: "ok", urgencyLabel: "1/25 下午 13:30–19:00 主战场",
+    name: "青浦百联奥特莱斯（国际大牌折扣圣地）", address: "上海市青浦区沪青平公路2888号（地铁17号线赵巷站）",
+    lat: 31.1585, lng: 121.2194,
+    teaser: "全上海性价比最高的国际大牌线下地！Nike/Adidas/北面/萨洛蒙/NB/Timberland 全齐，200欧预算稳拿大牌羽绒服！",
+    transitShort: "中山公园打车约 30 分钟（¥55–65） / 或 2号线转17号线赵巷站约 50 分钟",
+    whatIsIt: "全国业绩第一的奥特莱斯，A/B/C 区超大，专门来解决你的三项购物目标：① 国际大牌高性价比衣裤；② 自然增高又美观的鞋子；③ 200 欧（≈ ¥1550）试穿大牌羽绒服！",
+    whatWeDo: [
+      "1/25 周一下午人比周末少太多，13:30 逛到 19:00 非常舒服！",
+      "重点冲这几家店：1) **The North Face（C区）** 试短款羽绒服（折扣款 ¥1200–1700）；2) **Nike Factory Store & Adidas Outlet** 试 Air Max/Vomero/短款羽绒/直筒卫裤；3) **Salomon & New Balance & Columbia & Timberland** 试自然增高 3.5–4.5cm 潮鞋和秋冬靴；4) **Polo Ralph Lauren / Tommy / Lacoste** 试小码/亚洲修身版型。"
+    ],
+    tips: [
+      "167cm 试穿铁律：羽绒服选短款箱型（衣长 62–66cm，绝不买盖屁股中长款！）；鞋子直接看 NB 9060/2002R、Salomon XT-6、Air Max 90、Timberland。",
+      "去程建议从中山公园直接打网约车（¥60左右，30分钟直达门口省换乘），买完大包小包打车回酒店也很爽！详细 167cm 选品清单见顶部【穿搭鞋】。"
+    ],
+    transitDetail: "距中山公园约 22km，打车 30 分钟；或 2号线至虹桥火车站换 17号线 3 站到赵巷站再短驳/打车 5 分钟。"
+  },
+  {
+    id: "jingan_appliance", order: 7, day: ["day2", "day3"], shortName: "静安厨电展厅(备选)", iconType: "appliance", urgency: "ok", urgencyLabel: "可选 · 深度看西门子/方太",
+    name: "静安久光 / 红星美凯龙高端厨电展厅（备选）", address: "上海市静安区南京西路1618号（久光百货 7F 家电区）",
+    lat: 31.2241, lng: 121.4455,
+    teaser: "如果龙之梦京东电器想再对比高端嵌入式款，2号线 2 站到静安寺顺路看西门子/方太旗舰柜台。",
+    transitShort: "中山公园乘 2 号线 2 站（6分钟）直达静安寺站",
+    whatIsIt: "高端百货家电层，导购对西门子德系嵌入式和方太水槽/嵌入式洗碗机的安装条件讲解非常细致。",
+    whatWeDo: [
+      "属于备选站点：如果 1/24 在龙之梦京东电器已经选定洗碗机型号，这站可直接跳过，把时间留给淮海路试穿新鞋新衣。"
+    ],
+    tips: [
+      "久光楼下还能顺便逛逛城市超市或买点精致年货带回乐平老家。"
+    ],
+    transitDetail: "地铁 2 号线静安寺站出站即达。"
+  },
+  {
+    id: "huaihai_fashion", order: 8, day: ["day3"], shortName: "淮海路/南京西补逛", iconType: "jacket", urgency: "ok", urgencyLabel: "1/26 上午 09:30–11:15 查漏补缺",
+    name: "淮海中路 / 巨富长 / 南京西路潮流旗舰圈（试夹克+比价）", address: "上海市黄浦区淮海中路 & 巨鹿路/富民路/静安嘉里（Uniqlo/Carhartt/COS/MD/Lululemon/Nike 001）",
+    lat: 31.2216, lng: 121.4648,
+    teaser: "上海帅夹克 & 潮鞋试穿天花板！线下试准版型尺码，拍货号当场得物/淘宝比价决定现场买还是寄乐平！",
+    transitShort: "中山公园坐 2 号线到静安寺/南京西路（8–10分钟），步行覆盖巨富长与淮海路",
+    whatIsIt: "上海男装门店最密集的黄金试穿带：涵盖 Carhartt WIP、COS、Massimo Dutti、Lululemon、Zara、Uniqlo 全球旗舰店、TX 淮海潮牌集合店，以及 Asics / Hoka / Salomon / NB / Nike 001 旗舰店，非常适合线下试上身效果！",
+    whatWeDo: [
+      "1/26 周二早上退房寄包在酒店，09:30–11:15 轻装冲过来重点试穿【帅气短款夹克】和奥莱没买到的鞋服尺码。",
+      "【线下试穿+线上比价秘籍】：穿上去镜子前确认版型好看 → 拍下吊牌/水洗标**货号** → 当场搜得物/淘宝/京东！正价店如果线上便宜 ¥200+ 就直接网购填**乐平老家地址**省得拎；如果线下刚好有季末折扣或独一件 S 码直接拿下！",
+      "11:15 准时启程回中山公园拿行李（赶 12:57 上海南站直达乐平北高铁，最晚 11:50 上 3 号线！）。"
+    ],
+    tips: [
+      "167cm 夹克重点试：Carhartt WIP Detroit 短款工装夹克、Massimo Dutti 利落皮/麂皮夹克、COS/Lululemon 极简短款夹克、优衣库短款工装/无缝羽绒。",
+      "去试穿时穿一条自己最常穿的直筒裤，上身比例一眼看准！"
+    ],
+    transitDetail: "2号线直达，离中山公园仅 3–4 站。"
+  },
+  {
+    id: "shanghai_south", order: 9, day: ["day3"], shortName: "上海南站→乐平北", iconType: "train", urgency: "now", urgencyLabel: "提前15天 (1/11) 抢春运直达高铁！",
+    name: "上海南站（G3087 直达江西乐平北站！）", address: "上海市徐汇区沪闵路9001号（地铁3号线直达）",
+    lat: 31.1546, lng: 121.4295,
+    teaser: "重点发现！上海直达乐平北的高铁（如 G3087 12:57→16:26，3h29m）从【上海南站】始发，中山公园坐 3 号线 20 分钟直达！",
+    transitShort: "中山公园乘地铁 3 号线直达上海南站（约 20 分钟，无需换乘！）",
+    whatIsIt: "依托昌景黄高铁，目前上海直达江西【乐平北站】的直达车次主要在**上海南站**始发（参考车次 G3087：12:57 发车 → 16:26 到达乐平北，全程 3 小时 29 分钟，一趟直达不用拎着新买的大包小包换乘！）。",
+    whatWeDo: [
+      "1/26（周二）11:45 从中山公园酒店取行李，乘地铁 **3 号线直达上海南站**（20分钟，约 12:15 进站候车）。",
+      "搭乘 **G3087**（以 2027年1月 12306 最新春运时刻表为准）直达乐平北站，傍晚 16:30 就能到家吃晚饭！"
+    ],
+    tips: [
+      "🚨 **春运抢票死命令**：2027年1月26日是农历腊月十九（春运高峰），高铁票提前 15 天放票，务必在 **2027年1月11日** 定闹钟在铁路 12306 准点抢票并同步开候补！",
+      "💡 备选方案：如果直达车没抢到，也可从**上海虹桥站**（2号线20分钟）买到杭州西 / 黄山北 / 景德镇北站内换乘去乐平北。"
+    ],
+    transitDetail: "中山公园 → 上海南站：地铁 3 号线直达约 20 分钟（¥4）；打车约 25 分钟（¥35–45）。"
+  }
+];
+
+const SH_ROUTES = [
+  { id: "r_d1", day: "day1", color: "#0369A1", dash: "6, 6", points: [[31.1941, 121.3266], [31.2182, 121.4163], [31.2186, 121.4158], [31.2145, 121.4182]], label: "2号线 20min直达中山公园", labelPos: [31.208, 121.370] },
+  { id: "r_d2_am", day: "day2", color: "#DC2626", points: [[31.2182, 121.4163], [31.2127, 121.4216], [31.2165, 121.4188]] },
+  { id: "r_d2_pm", day: "day2", color: "#BE185D", dash: "7, 5", points: [[31.2165, 121.4188], [31.1585, 121.2194]], label: "去青浦奥莱 · 打车30min / 17号线50min", labelPos: [31.186, 121.312] },
+  { id: "r_d3_a", day: "day3", color: "#6D28D9", points: [[31.2182, 121.4163], [31.2241, 121.4455], [31.2216, 121.4648]] },
+  { id: "r_d3_b", day: "day3", color: "#C2410C", dash: "7, 5", points: [[31.2182, 121.4163], [31.1546, 121.4295]], label: "3号线 20min直达上海南站→乐平北", labelPos: [31.186, 121.423] }
+];
+
+const TODO_ITEMS = [
+  { id: "sh_t1", tier: "now", title: "12306 抢春运高铁票（上海南 → 乐平北 G3087 / 1月26日）", deadline: "2027年1月11日准点开抢", desc: "1月26日为农历腊月十九春运高峰！提前 15 天放票，设好闹钟+提前填好乘车人+若秒光第一时间提交 12306 官方候补（同时备选虹桥经景德镇北中转）。", stopId: "shanghai_south" },
+  { id: "sh_t2", tier: "now", title: "预约「上海市皮肤病医院（武夷路院区）」1月25日周一早号", deadline: "提前 7–14 天公众号预约", desc: "微信搜【上海市皮肤病医院】→ 选【武夷路院区】→ 挂【皮肤外科/医学美容科（点痣）】+【皮肤内科（毛周角化开药）】。切记挂周一工作日！", stopId: "skin_hospital" },
+  { id: "sh_t3", tier: "week", title: "提前订好中山公园商圈酒店（1/24–1/26 共2晚）", deadline: "提前 2–3 周锁定免费取消房", desc: "推荐全季/亚朵/桔子水晶中山公园店，出门就是 2/3/4 号线、龙之梦京东电器、郑远元和皮肤病医院。", stopId: "zhongshan_hotel" },
+  { id: "sh_t4", tier: "week", title: "提前往工商银行存一笔“砖”+ 备好海外博士证明材料", deadline: "出发前 1–2 周准备", desc: "无国内社保办工行信用卡，提前把部分资金存工行定期/理财提升星级，准备好身份证、护照、芬兰博士在读证明/学生证与奖学金流水，周一去网点申【宇宙星座简约白金卡】。", stopId: "icbc_bank" },
+  { id: "sh_t5", tier: "week", title: "让乐平老家父母拍厨房视频 + 精准测量橱柜尺寸", deadline: "去上海体验店前完成", desc: "量清楚台面下净高、净宽、净深，以及进水口、排水管、三孔插座位置，带着照片和尺寸去龙之梦京东电器问导购最靠谱！", stopId: "jd_dishwasher" }
+];
+
+// ==================== 4. STATE & MAP LOGIC ====================
+let map, activeLayerKey = "google", activeBaseLayer;
+let baseLayers = {};
+let routeLayer, markerLayer;
+let markersMap = {};
+let currentFilter = "all";
+let currentDetailId = null;
+let currentEdTab = "skin";
+let dockCollapsed = false;
+let hoverTimer = null;
+
+const prefersReducedMotion = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function useGcj() { return activeLayerKey === "google" || activeLayerKey === "satellite"; }
+function mapCoords(lat, lng) { return useGcj() ? wgs84ToGcj02(lat, lng) : [lat, lng]; }
+
+function getTodoState() { try { return JSON.parse(localStorage.getItem("sh_trip_2027_todo") || "{}"); } catch (e) { return {}; } }
+function saveTodoState(s) { try { localStorage.setItem("sh_trip_2027_todo", JSON.stringify(s)); } catch (e) {} }
+function seqNum(s) { return s.order === 0 ? "起" : String(s.order); }
+function seqPrefix(s) { return s.order === 0 ? "起·" : `#${s.order} `; }
+function getDayText(days) {
+  const m = { day1: "D1 1/24周日", day2: "D2 1/25周一", day3: "D3 1/26周二" };
+  return days.map(d => m[d] || d).join(" / ");
+}
+function getUrgencyBadge(u, label) {
+  if (u === "now") return `<span class="badge badge-now">${label}</span>`;
+  if (u === "week") return `<span class="badge badge-week">${label}</span>`;
+  if (u === "base") return `<span class="badge badge-brand">${label}</span>`;
+  return `<span class="badge badge-ok">${label}</span>`;
+}
+function getFilteredStops() {
+  if (currentFilter === "all") return STOPS;
+  return STOPS.filter(s => s.day.includes(currentFilter));
+}
+
+function initMap() {
+  if (typeof L === "undefined") return;
+  map = L.map("sh-map", { center: mapCoords(31.20, 121.38), zoom: 12, zoomControl: false });
+
+  const googleStreets = L.tileLayer("https://{s}.google.com/vt/lyrs=m&hl=zh-CN&scale=2&x={x}&y={y}&z={z}", {
+    subdomains: ["mt0", "mt1", "mt2", "mt3"], maxZoom: 20, attribution: "&copy; Google Maps"
+  });
+  const googleSat = L.tileLayer("https://{s}.google.com/vt/lyrs=y&hl=zh-CN&scale=2&x={x}&y={y}&z={z}", {
+    subdomains: ["mt0", "mt1", "mt2", "mt3"], maxZoom: 20, attribution: "&copy; Google Maps"
+  });
+  const esriTopo = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19, attribution: "&copy; Esri"
+  });
+
+  baseLayers = { google: googleStreets, satellite: googleSat, topo: esriTopo };
+  activeBaseLayer = googleStreets.addTo(map);
+
+  let errCount = 0;
+  googleStreets.on("tileerror", () => {
+    errCount++;
+    if (errCount >= 3 && activeLayerKey === "google") switchLayer("topo");
+  });
+
+  routeLayer = L.layerGroup().addTo(map);
+  markerLayer = L.layerGroup().addTo(map);
+
+  renderMapAndDock();
+  fitAllStops(true);
+}
+
+function switchLayer(key) {
+  if (!map || !baseLayers[key]) return;
+  activeLayerKey = key;
+  if (activeBaseLayer) map.removeLayer(activeBaseLayer);
+  activeBaseLayer = baseLayers[key].addTo(map);
+  document.querySelectorAll(".layer-btn").forEach(b => b.classList.toggle("active", b.dataset.layer === key));
+  renderMapAndDock(); // Re-project GCJ-02 vs WGS-84 seamlessly!
+}
+
+function createPin(stop) {
+  const uCls = stop.urgency === "now" ? "u-now" : stop.urgency === "week" ? "u-week" : stop.urgency === "base" ? "u-base" : "";
+  const svg = SVGS[stop.iconType] || SVGS.home;
+  return L.divIcon({
+    className: "landmark-pin-wrap", iconSize: [0, 0], iconAnchor: [0, 0], popupAnchor: [0, -24],
+    html: `
+      <div class="landmark-pin" title="${seqPrefix(stop)}${stop.name}">
+        <div class="pin-squircle ${uCls}">
+          ${svg}
+          <span class="pin-num-badge ${uCls}">${seqNum(stop)}</span>
+        </div>
+        <div class="pin-label">${stop.shortName}</div>
+      </div>
+    `
+  });
+}
+
+function buildPopup(s) {
+  return `
+    <div class="popup-accent-bar"></div>
+    <div class="popup-card">
+      <div class="popup-header">
+        <span class="badge badge-day">${getDayText(s.day)}</span>
+        ${getUrgencyBadge(s.urgency, s.urgencyLabel)}
+      </div>
+      <div class="popup-title">${seqPrefix(s)}${s.name}</div>
+      <div class="popup-teaser">${s.teaser}</div>
+      <div class="popup-transit">${s.transitShort}</div>
+      <button class="popup-btn" onclick="openDetail('${s.id}', true)">查看详细攻略与实操建议 →</button>
+    </div>
+  `;
+}
+
+function renderMapAndDock() {
+  const list = getFilteredStops();
+  renderDock(list);
+  if (!map) return;
+
+  routeLayer.clearLayers();
+  markerLayer.clearLayers();
+  markersMap = {};
+
+  SH_ROUTES.forEach(r => {
+    if (currentFilter !== "all" && r.day !== currentFilter) return;
+    const pts = r.points.map(pt => mapCoords(pt[0], pt[1]));
+    L.polyline(pts, { color: "#FFFFFF", weight: 6.5, opacity: 0.9, dashArray: r.dash || null }).addTo(routeLayer);
+    L.polyline(pts, { color: r.color, weight: 3.4, opacity: 0.94, dashArray: r.dash || null }).addTo(routeLayer);
+    if (r.label && r.labelPos) {
+      L.marker(mapCoords(r.labelPos[0], r.labelPos[1]), {
+        interactive: false,
+        icon: L.divIcon({ className: "route-pill-icon", iconSize: [0, 0], html: `<div class="route-pill">${r.label}</div>` })
+      }).addTo(routeLayer);
+    }
+  });
+
+  list.forEach(s => {
+    const m = L.marker(mapCoords(s.lat, s.lng), { icon: createPin(s) }).addTo(markerLayer);
+    m.bindPopup(buildPopup(s), { closeButton: false, autoPan: false, offset: [0, -2] });
+    m.on("mouseover", () => { clearTimeout(hoverTimer); m.setZIndexOffset(1000); m.openPopup(); highlightCard(s.id); });
+    m.on("mouseout", () => { m.setZIndexOffset(0); hoverTimer = setTimeout(() => m.closePopup(), 240); });
+    m.on("popupopen", (e) => {
+      const el = e.popup.getElement();
+      if (el) {
+        el.addEventListener("mouseenter", () => clearTimeout(hoverTimer));
+        el.addEventListener("mouseleave", () => { hoverTimer = setTimeout(() => m.closePopup(), 220); });
+      }
+    });
+    m.on("click", () => openDetail(s.id, true));
+    markersMap[s.id] = m;
+  });
+}
+
+function highlightCard(id) {
+  document.querySelectorAll(".stop-card.is-active").forEach(el => el.classList.remove("is-active"));
+  const el = document.querySelector(`.stop-card[data-id="${id}"]`);
+  if (el) el.classList.add("is-active");
+}
+
+function renderDock(list) {
+  const box = document.getElementById("dock-list");
+  const d1 = list.filter(s => s.day[0] === "day1" && s.id !== "zhongshan_hotel");
+  const base = list.filter(s => s.id === "zhongshan_hotel");
+  const d2 = list.filter(s => s.day[0] === "day2");
+  const d3 = list.filter(s => s.day[0] === "day3");
+
+  const section = (title, dot, items) => !items.length ? "" :
+    `<div class="group-divider"><span><span class="group-dot" style="background:${dot}"></span>${title}</span><span>${items.length} 站</span></div>${items.map(renderCard).join("")}`;
+
+  box.innerHTML =
+    section("推荐大本营（强烈建议住这里）", "var(--brand)", base) +
+    section("Day 1 · 1/24 周日（15:05 落地+洗碗机+足疗）", "var(--accent)", d1) +
+    section("Day 2 · 1/25 周一（医院+工行+青浦奥莱）", "var(--urgent)", d2) +
+    section("Day 3 · 1/26 周二（补逛→上海南站回乐平）", "var(--warm)", d3);
+
+  box.querySelectorAll(".stop-card").forEach(card => {
+    const id = card.dataset.id;
+    card.addEventListener("mouseenter", () => { const m = markersMap[id]; if (m) { clearTimeout(hoverTimer); m.setZIndexOffset(1000); m.openPopup(); } });
+    card.addEventListener("mouseleave", () => { const m = markersMap[id]; if (m) { m.setZIndexOffset(0); hoverTimer = setTimeout(() => m.closePopup(), 220); } });
+    card.addEventListener("click", () => openDetail(id, true));
+  });
+}
+
+function renderCard(s) {
+  const uCls = s.urgency === "now" ? "u-now" : s.urgency === "week" ? "u-week" : s.urgency === "base" ? "u-base" : "";
+  return `
+    <div class="stop-card" data-id="${s.id}">
+      <div class="stop-thumb">
+        ${SVGS[s.iconType] || SVGS.home}
+        <span class="stop-seq-mini ${uCls}">${seqNum(s)}</span>
+      </div>
+      <div class="stop-body">
+        <div class="stop-meta-top">
+          <span class="stop-day">${getDayText(s.day)}</span>
+          ${getUrgencyBadge(s.urgency, s.urgencyLabel)}
+        </div>
+        <div class="stop-title">${s.name}</div>
+        <div class="stop-teaser">${s.teaser}</div>
+      </div>
+    </div>
+  `;
+}
+
+function fitAllStops(instant) {
+  if (!map) return;
+  const b = L.latLngBounds(STOPS.map(s => mapCoords(s.lat, s.lng)));
+  const opts = { paddingTopLeft: [dockCollapsed ? 40 : 416, 72], paddingBottomRight: [40, 40] };
+  if (instant) map.fitBounds(b, opts);
+  else map.flyToBounds(b, { ...opts, duration: 0.72 });
+}
+
+function focusCoreBase() {
+  if (!map) return;
+  map.flyTo(mapCoords(31.2165, 121.4180), 15, { duration: 0.7 });
+}
+
+// ==================== 5. DETAIL SHEET ====================
+function openDetail(id, fly = true) {
+  const s = STOPS.find(x => x.id === id);
+  if (!s) return;
+  currentDetailId = id;
+  highlightCard(id);
+  if (fly && map) map.flyTo(mapCoords(s.lat, s.lng), 15, { duration: 0.65 });
+
+  document.getElementById("detail-hero-inner").innerHTML = `
+    <div class="detail-hero-head">
+      <div class="detail-landmark-box">${SVGS[s.iconType] || SVGS.home}</div>
+      <div>
+        <h1 class="detail-title">${seqPrefix(s)}${s.name}</h1>
+        <div class="detail-subtitle">${s.address}</div>
+      </div>
+    </div>
+    <div class="detail-tag-row">
+      <span class="badge badge-day">${getDayText(s.day)}</span>
+      ${getUrgencyBadge(s.urgency, s.urgencyLabel)}
+    </div>
+  `;
+
+  const alertCls = s.urgency === "now" ? "now" : s.urgency === "week" ? "week" : "ok";
+  const amapUrl = `https://uri.amap.com/search?keyword=${encodeURIComponent(s.name + " " + s.address)}`;
+
+  document.getElementById("detail-body").innerHTML = `
+    <div class="detail-meta-strip">
+      <span><strong>交通：</strong>${s.transitShort}</span>
+      <a class="pill-btn" href="${amapUrl}" target="_blank" rel="noopener">高德地图打开 ↗</a>
+    </div>
+    <div class="alert-box ${alertCls}"><strong>节奏与预约提示：</strong>${s.urgencyLabel}</div>
+    <div class="detail-section"><h4>站点说明</h4><p>${s.whatIsIt}</p></div>
+    <div class="detail-section"><h4>实操安排</h4><ul>${s.whatWeDo.map(i => `<li>${i}</li>`).join("")}</ul></div>
+    <div class="detail-section"><h4>避坑与小贴士</h4><ul>${s.tips.map(i => `<li>${i}</li>`).join("")}</ul></div>
+    <div class="detail-section"><h4>路线衔接</h4><p>${s.transitDetail}</p></div>
+  `;
+
+  const sheet = document.getElementById("detail-sheet");
+  const wasOpen = sheet.classList.contains("open");
+  sheet.classList.add("open");
+  if (!wasOpen && typeof gsap !== "undefined" && !prefersReducedMotion) {
+    gsap.fromTo(sheet, { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.34, ease: "power3.out" });
+  }
+}
+
+function closeDetail() {
+  const sheet = document.getElementById("detail-sheet");
+  if (!sheet.classList.contains("open")) return;
+  if (typeof gsap !== "undefined" && !prefersReducedMotion) {
+    gsap.to(sheet, { x: 30, opacity: 0, duration: 0.22, ease: "power2.in", onComplete: () => {
+      sheet.classList.remove("open");
+      gsap.set(sheet, { clearProps: "transform,opacity" });
+    }});
+  } else sheet.classList.remove("open");
+}
+
+function navigateDetail(dir) {
+  const idx = STOPS.findIndex(s => s.id === currentDetailId);
+  if (idx === -1) return;
+  openDetail(STOPS[(idx + dir + STOPS.length) % STOPS.length].id, true);
+}
+
+// ==================== 6. EDITORIAL SHEETS (SKIN / FASHION / HOMEBANK / TODO) ====================
+function openEditorial(tab) {
+  currentEdTab = tab;
+  document.querySelectorAll(".seg-btn[data-sheet]").forEach(b => b.classList.toggle("active", b.dataset.sheet === tab));
+  document.querySelectorAll(".seg-btn[data-esheet]").forEach(b => b.classList.toggle("active", b.dataset.esheet === tab));
+
+  const scroll = document.getElementById("editorial-scroll");
+  if (tab === "skin") scroll.innerHTML = buildSkinHtml();
+  else if (tab === "fashion") scroll.innerHTML = buildFashionHtml();
+  else if (tab === "homebank") scroll.innerHTML = buildHomeBankHtml();
+  else scroll.innerHTML = buildTodoHtml();
+
+  const bd = document.getElementById("editorial-backdrop");
+  const md = document.getElementById("editorial-modal");
+  if (!bd.classList.contains("open")) {
+    bd.classList.add("open");
+    if (typeof gsap !== "undefined" && !prefersReducedMotion) {
+      gsap.fromTo(md, { y: 18, opacity: 0, scale: 0.985 }, { y: 0, opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" });
+    }
+  }
+}
+
+function closeEditorial() {
+  const bd = document.getElementById("editorial-backdrop");
+  if (!bd.classList.contains("open")) return;
+  bd.classList.remove("open");
+  document.querySelectorAll(".seg-btn[data-sheet]").forEach(b => b.classList.toggle("active", b.dataset.sheet === "map"));
+}
+
+function buildSkinHtml() {
+  return `
+    <div class="section-hero">
+      <h2>点痣 + 毛周角化（鸡皮肤）权威循证医学指南</h2>
+      <p>基于 <strong>美国皮肤病学会 (AAD)</strong> 与 <strong>PubMed 皮肤科系统综述</strong> 的循证阶梯治疗方案，搭配上海三甲皮肤专科实操就诊路线。</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="info-card" style="border-top:4px solid var(--ok);">
+        <h3>一阶方案：角质松解 + 强效保湿 <span class="badge badge-ok">首选主力</span></h3>
+        <ul>
+          <li><strong>尿素（Urea 10%–20%）</strong>：同时具备强吸水保湿与软化角蛋白栓的双重作用，刺激性最低，最适合冬季干燥型毛周角化（上海市皮肤病医院自制/医保 20% 尿素维E乳膏仅 ¥10–20/支！）。</li>
+          <li><strong>乳酸/果酸（AHA 5%–12%）</strong>：皮肤科医生最常推荐的一线外用酸类（如 AmLactin / CeraVe 身体乳含乳酸或水杨酸），温和松解毛囊角栓。</li>
+          <li><strong>水杨酸（BHA 2%）</strong>：脂溶性，能深入毛囊油脂溶解堵塞物，对粗糙小疙瘩效果极佳。</li>
+        </ul>
+      </div>
+      <div class="info-card" style="border-top:4px solid var(--accent);">
+        <h3>二阶方案：外用维 A 酸类 <span class="badge badge-accent">顽固升级</span></h3>
+        <ul>
+          <li><strong>0.025%–0.05% 维A酸乳膏（Tretinoin）</strong> 或 <strong>0.1% 阿达帕林凝胶（Adapalene）</strong>：直接调节表皮更新、从根源减少毛囊口异常角化。</li>
+          <li><strong>用法铁律</strong>：仅在<strong>夜间薄涂</strong>，前两周隔天/每周 2–3 次建立耐受，配合厚涂尿素霜防脱皮泛红，白天暴露部位严格防晒。</li>
+          <li>顺路在皮肤病医院挂号时可直接请医生开正规处方带回芬兰长期用！</li>
+        </ul>
+      </div>
+      <div class="info-card" style="border-top:4px solid var(--purple);">
+        <h3>三阶方案：针对明显红斑 <span class="badge badge-purple">文献进阶</span></h3>
+        <ul>
+          <li>如果你的鸡皮肤不只是凸起，而是伴随明显红点/泛红（毛周角化红斑型 KPRF）：</li>
+          <li>外用可尝试 <strong>15%–20% 壬二酸（Azelaic acid）</strong> 抗炎退红。</li>
+          <li>PubMed 系统综述指出：<strong>脉冲染料激光（PDL 595nm）</strong> 与 <strong>长脉宽 Nd:YAG 激光</strong> 对顽固红斑和纹理有明确改善证据，但价格高、亚洲肤色需注意反黑风险，且仍需日常维持。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="info-card" style="border-left:4px solid var(--urgent);">
+        <h3>毛周角化 4 条绝对避坑红线（AAD 指南强调）</h3>
+        <ul>
+          <li><strong>绝不要用搓澡巾猛搓或用手抠挤</strong>：会破坏屏障、引发毛囊炎并留下很难消的炎症后色沉（黑褐印子）。</li>
+          <li><strong>黄金 3 分钟涂抹法</strong>：洗澡水温 ≤38°C、时间 ≤10 分钟，擦干水分后 <strong>3 分钟内趁皮肤微湿</strong> 立刻涂抹尿素/果酸保湿霜，渗透吸收率翻倍。</li>
+          <li><strong>科学预期（防交智商税）</strong>：毛周角化由遗传体质驱动，<strong>目前全球没有“一针根治/一次断根”的神药</strong>，停药几周通常会慢慢恢复，因此把它当成类似“刷牙”的低成本日常护理（尤其芬兰冬天室内暖气极干，必须坚持涂身体乳！），30 岁后大多会自然减轻。</li>
+        </ul>
+      </div>
+      <div class="info-card" style="border-left:4px solid var(--brand);">
+        <h3>上海三甲点痣实操：武夷路皮肤病医院（1/25 周一）</h3>
+        <ul>
+          <li><strong>为什么选周一 1/25</strong>：1/24 周日部分激光治疗名额少，周一早上去武夷路 238 号（距中山公园酒店步行 10 分钟），先皮肤镜评估良恶性，普通小平痣用 <strong>CO2 激光</strong> 当天即可搞定；直径 >3mm 或凸起较深的痣医生可能建议小切口手术切除（不留复发根）。</li>
+          <li><strong>术后黄金护理</strong>：激光后 <strong>5–7 天创面不沾水</strong>（可贴水胶体人工皮或薄涂生长因子+夫西地酸/莫匹罗星防感染）；结痂必须让它自然脱落，掉痂后严格防晒防反黑！</li>
+          <li><strong>回老家完美衔接</strong>：1/25 点完，1/26 回乐平老家正好在家吹暖气避紫外线，恢复效果比上班通勤好太多。</li>
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+function buildFashionHtml() {
+  return `
+    <div class="section-hero">
+      <h2>01年 · 167cm 男生精准穿搭、帅气夹克、增高鞋 & 200欧羽绒服</h2>
+      <p>核心原则：<strong>拉高腰线 + 自然物理增高 3.5–5cm + 线下试准上身效果，拍货号全网比价决定现场买还是直寄乐平老家！</strong></p>
+    </div>
+
+    <div class="info-card" style="border-left:4px solid var(--warm);margin-bottom:18px;">
+      <h3>帅气短款夹克必试清单 + 线下试穿/线上比价策略 <span class="badge badge-brand">上身出片核心</span></h3>
+      <div class="grid-2" style="margin-bottom:0;margin-top:8px;">
+        <div>
+          <p style="margin:0 0 6px;"><strong>167cm 最显帅的 4 类短款夹克（衣长 61–65cm 黄金法则）：</strong></p>
+          <ul>
+            <li><strong>短宽工装 / 哈灵顿夹克</strong>：<strong>Carhartt WIP</strong>（Detroit 经典短宽夹克，巨鹿路/淮海路试）、<strong>Polo Ralph Lauren / Fred Perry</strong> 哈灵顿（青浦奥莱必看）、<strong>Uniqlo U</strong> 短款工装夹克。</li>
+            <li><strong>城市机能 / 硬壳冲锋夹克</strong>：<strong>Lululemon 男装夹克</strong>（极贴亚洲肩型、167cm穿XS/S超级干练！）、<strong>The North Face UE / Nike ACG / Salomon / 凯乐石</strong>。</li>
+            <li><strong>质感皮衣 / 麂皮 / 极简夹克</strong>：<strong>Massimo Dutti</strong>（淮海路/静安嘉里，剪裁瘦削高级）、<strong>COS / Arket</strong>、<strong>Zara</strong>、<strong>AllSaints</strong>（打折季皮衣质感天花板）。</li>
+            <li><strong>水洗牛仔 / 飞行员 MA-1</strong>：<strong>Levi's Type II/III</strong>（青浦奥莱）、<strong>Alpha Industries</strong> 短款飞行员夹克。</li>
+          </ul>
+        </div>
+        <div style="background:var(--surface-sub);padding:12px 14px;border-radius:12px;border:1px solid var(--border);">
+          <p style="margin:0 0 6px;"><strong>上海“线下试穿 → 线上比价”30秒实操法：</strong></p>
+          <ul>
+            <li><strong>试穿看 3 点</strong>：① 肩线贴合不溜肩；② 拉链拉上后下摆卡在皮带位置（三七分显腿长）；③ 袖长刚好到虎口不堆叠。</li>
+            <li><strong>拍货号当场比价</strong>：拍下吊牌/水洗标上的 <strong>货号（Style Code）</strong>，立刻搜 <strong>得物 / 天猫旗舰店 / 京东 / 拼多多百亿补贴</strong>！</li>
+            <li><strong>哪里买最划算</strong>：<strong>青浦奥莱</strong> 折上折/断码款经常比得物还便宜，试到合适直接买走；<strong>淮海路/静安正价店</strong> 若线上便宜 ¥200+，试准尺码（S/XS）后直接网购寄去<strong>江西乐平老家</strong>，不用拎上高铁！</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="info-card" style="border-top:4px solid var(--purple);">
+        <h3>200 欧（≈ ¥1550）大牌短款羽绒服必试清单</h3>
+        <p style="background:var(--purple-soft);color:var(--purple);padding:8px 10px;border-radius:9px;font-weight:700;">167cm 铁律：衣长必须控制在 62–66cm（卡在胯骨上沿），千万避开盖屁股中长款！</p>
+        <ul>
+          <li><strong>The North Face 北面 1996 Nuptse / 短款面包羽绒</strong>：167cm 男生神版型！短宽箱型直接把腿拉长 5cm，青浦奥莱折扣款常在 <strong>¥1200–1700</strong>（注意试穿亚码 S 或美码 XS/S）。</li>
+          <li><strong>Nike / Nike ACG 短款羽绒服</strong>：利落运动感强，奥莱工厂店折扣极香，通常 <strong>¥850–1400</strong> 拿下。</li>
+          <li><strong>Columbia / 凯乐石 / 伯希和 高蓬短款鹅绒</strong>：奥莱热反射内里或 800 蓬轻羽绒，保暖回芬兰也够穿，约 <strong>¥1000–1600</strong>。</li>
+          <li><strong>波司登 极寒/泡芙短款系列</strong>：做工和充绒量扎实，版型专为亚洲身高优化，¥1300–1800。</li>
+          <li><strong>优衣库 无缝短款羽绒（Seamless Down）</strong>：淮海路旗舰店试 S 码，防风利落仅 ¥799–999，省下的预算正好买双好鞋！</li>
+        </ul>
+      </div>
+
+      <div class="info-card" style="border-top:4px solid var(--brand);">
+        <h3>美观 + 自然增高 3.5–5cm 男鞋清单（绝不显假厚底）</h3>
+        <p style="background:var(--brand-soft);color:var(--brand);padding:8px 10px;border-radius:9px;font-weight:700;">黄金法则：选鞋底线条流线型外扩的复古跑鞋/户外鞋，比生硬松糕底好看一万倍！</p>
+        <ul>
+          <li><strong>New Balance 9060 / 2002R / 1906R</strong>（+3.5–4.5cm）：当前最火男生潮鞋，9060 立体厚底自然拉高 4.5cm 且极显腿细；2002R 日常百搭脚感无敌。</li>
+          <li><strong>Salomon XT-6 / ACS Pro</strong>（+3.5cm）：青浦奥莱有专柜！户外机能风配冲锋衣/羽绒服帅到离谱，防滑回芬兰雪地也能穿。</li>
+          <li><strong>Asics Gel-Kayano 14 / Gel-NYC</strong>（+3.5–4cm）：千禧复古银黑质感绝佳，01年男生穿非常清爽少年感。</li>
+          <li><strong>Hoka Clifton 9 / Transport</strong>（+4cm）：鞋底本身就是自然加厚缓震，走一天不累脚且隐形拉高 4cm。</li>
+          <li><strong>Nike Air Max 90 / Vomero 5 / AF1</strong>（+3.5–4cm）：青浦奥莱大把折扣，经典耐看。</li>
+          <li><strong>秋冬靴（+4.5–5cm）</strong>：<strong>Timberland 10061 大黄靴</strong> 或 <strong>Dr. Martens 2976 切尔西靴</strong>，靴筒里还能塞 1.5cm 硅胶半垫（总增高 5–6cm 完全看不出！）。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>167cm 线下试穿裤子 & 高性价比国际品牌路线</h3>
+      <table class="spec-table" style="margin-bottom:0;margin-top:8px;">
+        <thead><tr><th style="width:22%">品类/需求</th><th style="width:35%">显高显比例版型要点</th><th style="width:43%">上海高性价比试穿品牌</th></tr></thead>
+        <tbody>
+          <tr><td><strong>裤装（牛仔/工装/卫裤）</strong></td><td>选<strong>中/高腰 + 直筒微阔或微锥（Relaxed Tapered）</strong>，裤长刚好盖住鞋面一折（九分或微堆），绝不穿紧身铅笔裤和过长堆叠裤。</td><td>Uniqlo 神裤（淮海路免费改裤长！）、Nike/Adidas 束脚/直筒卫裤、Levi's 501/502（青浦奥莱）、COS/MUJI 廓形裤。</td></tr>
+          <tr><td><strong>内搭卫衣/针织/衬衫</strong></td><td>选正肩或微落肩、下摆带罗纹收口的短宽版型（不压身高）；同色系内搭（如深灰/黑内搭+同色裤子）视觉拉长最强。</td><td>Polo Ralph Lauren（青浦奥莱必逛！167cm 甚至能淘到 <strong>RL 童装 XL 码</strong>，价格是成人款一半！）、Tommy、Lacoste、Adidas Originals。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function buildHomeBankHtml() {
+  return `
+    <div class="section-hero">
+      <h2>工商银行办信用卡（海外无社保破局） & 乐平老家洗碗机选购</h2>
+      <p>把银行风控门槛和老家厨房安装避坑提前摸透，周一上午去工行、周日下午看洗碗机一次搞定不踩雷。</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="info-card" style="border-left:4px solid var(--warn);">
+        <h3>工商银行信用卡办理实战攻略（海外博士/无国内社保）</h3>
+        <ul>
+          <li><strong>首选神卡：工银宇宙星座信用卡（简约白金版，1+1 银联+Visa）</strong><br/>✅ 有效期内直接免年费（零持有成本，人在芬兰不怕忘刷卡扣费）<br/>✅ 境外 Visa 消费享笔笔 1% 返现 + 10 币种 0 货币转换费</li>
+          <li><strong>千万避坑</strong>：不要申请【环球旅行标准白金卡】（刚性年费 ¥2000/年，需年消费 20 万才免）；如果实在想办环球系列，只选金卡或确认免年费条款。</li>
+          <li><strong>无国内社保怎么过审？</strong><br/>1) <strong>不要盲目手机网申</strong>（系统无国内社保极易秒拒进灰名单）；<br/>2) <strong>提前“搬砖”</strong>：把几万元转入工行买定期/大额存单/稳健理财，先把工行客户星级提上去；<br/>3) <strong>1/25（周一）带齐材料去网点</strong>：身份证、护照、芬兰高校博士在读证明/学生证、奖学金/收入流水或父母第二还款来源说明，先让网点客户经理辅助评估进件！</li>
+        </ul>
+      </div>
+
+      <div class="info-card" style="border-left:4px solid var(--accent);">
+        <h3>江西乐平老家买洗碗机：看店 + 下单 5 大关键</h3>
+        <ul>
+          <li><strong>核心思路</strong>：在上海【中山公园龙之梦 B1 京东电器】把西门子、方太、美的、海尔实机全摸一遍、定好型号，<strong>直接网上下单寄到江西乐平老家</strong>（还能享当年国补/以旧换新补贴 + 官方免费上门安装！）。</li>
+          <li><strong>买大不买小（铁律）</strong>：老家做饭锅大碗多，务必选 <strong>13–16 套大容量</strong>，才能把炒锅、电饭煲内胆、汤碗一次塞进去洗，8–10 套买回去极易吃灰！</li>
+          <li><strong>烘干必须选强的</strong>：江西冬天和梅雨季潮湿，优先选 <strong>热风烘干 + 自动开门烘干</strong>（或西门子晶蕾烘干），带 <strong>72–168 小时抑菌存储</strong>，可以直接当消毒碗柜用。</li>
+          <li><strong>去体验店前必让家里量好</strong>：1) 橱柜台面下净高（常规嵌入式要 775mm/805mm；老厨房不够高就选 <strong>独立式</strong> 放阳台/餐厅或 <strong>方太水槽式</strong>）；2) 进水、下水、插座位置（插座必须在旁边柜子，不能顶在机器正后方！）。</li>
+          <li><strong>4 个重点看实机的标杆系列</strong>：西门子全能舱/晶蕾、方太高能气泡洗、美的 GX3000/万向洗、海尔双面洗（性价比极高）。</li>
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+function buildTodoHtml() {
+  const state = getTodoState();
+  const done = TODO_ITEMS.filter(i => !!state[i.id]).length;
+  const pct = Math.round((done / TODO_ITEMS.length) * 100);
+
+  return `
+    <div class="section-hero">
+      <h2>2027年1月24日出发前 · 关键预约与春运抢票清单</h2>
+      <p>因为 2027年1月24–26日恰逢<strong>农历腊月十七至十九（春运高峰）</strong>，高铁票与公立三甲皮肤科号源都必须掐点提前搞定！</p>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">当前筹备进度：已完成 ${done} / ${TODO_ITEMS.length} 项（${pct}%）</div>
+    </div>
+    ${TODO_ITEMS.map(item => {
+      const checked = !!state[item.id];
+      const bCls = item.tier === "now" ? "badge-now" : "badge-week";
+      return `
+        <div class="check-item ${checked ? "done" : ""}">
+          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleTodo('${item.id}', this.checked)" />
+          <div style="flex:1;">
+            <div class="check-title">
+              <span>${item.title}</span>
+              <span class="badge ${bCls}">${item.deadline}</span>
+            </div>
+            <div class="check-desc">${item.desc}</div>
+            <button class="pill-btn" onclick="closeEditorial(); openDetail('${item.stopId}', true);">在地图上查看对应站点</button>
+          </div>
+        </div>
+      `;
+    }).join("")}
+  `;
+}
+
+function updatePendingCount() {
+  const s = getTodoState();
+  document.getElementById("pending-count").textContent = TODO_ITEMS.filter(i => !s[i.id]).length;
+}
+function toggleTodo(id, val) {
+  const s = getTodoState();
+  s[id] = val;
+  saveTodoState(s);
+  updatePendingCount();
+  if (currentEdTab === "todo") document.getElementById("editorial-scroll").innerHTML = buildTodoHtml();
+}
+
+// ==================== 7. EVENTS ====================
+document.addEventListener("DOMContentLoaded", () => {
+  updatePendingCount();
+
+  document.querySelectorAll(".layer-btn").forEach(b => b.addEventListener("click", () => switchLayer(b.dataset.layer)));
+  document.getElementById("zoom-in-btn").addEventListener("click", () => { if (map) map.zoomIn(); });
+  document.getElementById("zoom-out-btn").addEventListener("click", () => { if (map) map.zoomOut(); });
+
+  const toggleDock = (c) => { dockCollapsed = c; document.getElementById("map-viewport").classList.toggle("dock-collapsed", dockCollapsed); };
+  document.getElementById("dock-collapse-btn").addEventListener("click", () => toggleDock(true));
+  document.getElementById("dock-expand-btn").addEventListener("click", () => toggleDock(false));
+
+  document.querySelectorAll(".seg-btn[data-sheet]").forEach(b => {
+    b.addEventListener("click", () => {
+      if (b.dataset.sheet === "map") closeEditorial();
+      else openEditorial(b.dataset.sheet);
+    });
+  });
+  document.querySelectorAll(".seg-btn[data-esheet]").forEach(b => b.addEventListener("click", () => openEditorial(b.dataset.esheet)));
+
+  document.querySelectorAll(".filter-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      currentFilter = pill.dataset.filter;
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.toggle("active", p === pill));
+      renderMapAndDock();
+    });
+  });
+
+  document.getElementById("detail-close-btn").addEventListener("click", closeDetail);
+  document.getElementById("detail-x-btn").addEventListener("click", closeDetail);
+  document.getElementById("detail-prev-btn").addEventListener("click", () => navigateDetail(-1));
+  document.getElementById("detail-next-btn").addEventListener("click", () => navigateDetail(1));
+  document.getElementById("detail-locate-btn").addEventListener("click", () => {
+    const s = STOPS.find(x => x.id === currentDetailId);
+    if (s && map) map.flyTo(mapCoords(s.lat, s.lng), 16, { duration: 0.6 });
+  });
+
+  document.getElementById("editorial-back-btn").addEventListener("click", closeEditorial);
+  document.getElementById("editorial-x-btn").addEventListener("click", closeEditorial);
+  document.getElementById("editorial-backdrop").addEventListener("click", (e) => { if (e.target.id === "editorial-backdrop") closeEditorial(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeEditorial(); closeDetail(); } });
+
+  initMap();
+});
+</script>
+</body>
+</html>
