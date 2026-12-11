@@ -1692,6 +1692,9 @@
         <button class="mode-btn" data-mode="lite">极简</button>
         <button class="mode-btn active" data-mode="pro">精准</button>
       </div>
+      <button class="icon-circle-btn" id="ng-refresh-btn" title="检查并刷新最新版" aria-label="刷新最新版" onclick="refreshAppNow(this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
       <button class="pill-btn" id="ng-close-btn">地图</button>
     </div>
   </div>
@@ -3874,11 +3877,36 @@ function buildToolkitHtml() {
         <ul>
           <li><strong>全欧盟统一紧急求助：</strong>拨打 <strong>112</strong>（警察/救护/火警免费通打，支持英语）。</li>
           <li><strong>非欧盟护照退税门槛：</strong>意大利单店满 <strong>€70.01</strong>、荷兰满 <strong>€50</strong> 可开 Tax Free（持芬兰长期居留卡不可退税，仅限短期访客）。</li>
-          <li><strong>桌面独立 App：</strong>还没添加到手机桌面的伙伴，点下方按钮 10 秒装好：<br/><button class="pill-btn" style="margin-top:8px;background:#0F172A;color:#fff;border-color:#0F172A;" onclick="openInstallHelp()">查看 iPhone / 安卓变 App 步骤</button></li>
+          <li><strong>桌面独立 App & 一键更新：</strong>还没添加到手机桌面的伙伴点左侧按钮；已安装想拉取最新版本点右侧「强制刷新」：<br/>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button class="pill-btn" style="background:#0F172A;color:#fff;border-color:#0F172A;" onclick="openInstallHelp()">变 App 步骤</button>
+              <button class="pill-btn" onclick="refreshAppNow(this)">检查更新并刷新</button>
+            </div>
+          </li>
         </ul>
       </div>
     </div>
   `;
+}
+
+async function refreshAppNow(btn) {
+  if (btn) {
+    btn.style.opacity = "0.55";
+    btn.disabled = true;
+  }
+  try {
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update().catch(() => {})));
+    }
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+  } catch (e) {}
+  const url = new URL(window.location.href);
+  url.searchParams.set("_r", String(Date.now()));
+  window.location.replace(url.toString());
 }
 
 function openInstallHelp() {
