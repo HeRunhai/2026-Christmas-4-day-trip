@@ -1,0 +1,50 @@
+{
+  "name": "2026 圣诞欧洲四人行 · 米兰×阿姆",
+  "short_name": "圣诞欧洲行",
+  "description": "赫尔辛基出发：米兰 & 阿姆斯特丹 4 人交互路线图 + 实景下一站向导",
+  "start_url": "./index.html?mode=guide",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F7F9",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "我现在在哪？看下一站",
+      "short_name": "看下一站",
+      "url": "./index.html?mode=guide",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "打开全览交互地图",
+      "short_name": "交互地图",
+      "url": "./index.html",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
