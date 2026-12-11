@@ -1,4 +1,4 @@
-const CACHE_NAME = "xmas-trip-2026-v1";
+const CACHE_NAME = "xmas-trip-2026-v2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
