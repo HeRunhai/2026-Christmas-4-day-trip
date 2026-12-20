@@ -1,7 +1,7 @@
 {
-  "name": "2026 圣诞欧洲四人行 · 米兰×阿姆",
+  "name": "2026 圣诞欧洲五人行 · 米兰×阿姆",
   "short_name": "圣诞欧洲行",
-  "description": "赫尔辛基出发：米兰 & 阿姆斯特丹 4 人交互路线图 + 实景下一站向导",
+  "description": "赫尔辛基出发：米兰 & 阿姆斯特丹 5 人（4男1女）交互路线图 + 实景下一站向导",
   "start_url": "./index.html?mode=guide",
   "scope": "./",
   "display": "standalone",
