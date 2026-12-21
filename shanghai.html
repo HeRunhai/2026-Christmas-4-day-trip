@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>2027 上海个人办事与购物攻略 · 虹桥T2 → 乐平北</title>
-  <meta name="description" content="2027年1月24–26日上海3天2晚个人行程：虹桥T2落地、中山公园住宿、皮肤病医院点痣与毛周角化循证指南、工行办卡、洗碗机体验、青浦奥莱167cm穿搭增高鞋羽绒服与上海南站直达乐平北高铁。" />
+  <meta name="description" content="2027年1月24–26日上海3天2晚个人行程：虹桥T2落地、≤200元高性价比住宿、优衣库490536直筒牛仔裤改裤长、皮肤病医院点痣与毛周角化循证指南、工行办卡、青浦奥莱167cm穿搭增高鞋羽绒服与上海南站直达乐平北高铁。" />
   <meta property="og:title" content="2027 上海 3天2晚个人全能攻略 · 办事 × 变帅 × 返乡" />
-  <meta property="og:description" content="虹桥T2 → 中山公园大本营 → 皮肤科/工行/洗碗机/青浦奥莱/郑远元 → 上海南站高铁直达乐平北" />
+  <meta property="og:description" content="虹桥T2 → 中山公园/金沙江路≤200元住宿 → 优衣库改裤长/皮肤科/工行/青浦奥莱/郑远元 → 上海南站高铁直达乐平北" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -425,15 +425,15 @@
         <button class="seg-btn active" data-sheet="map">地图</button>
         <button class="seg-btn" data-sheet="skin">皮肤科</button>
         <button class="seg-btn" data-sheet="fashion">穿搭鞋</button>
-        <button class="seg-btn" data-sheet="homebank">卡&家电</button>
+        <button class="seg-btn" data-sheet="homebank">卡&住宿</button>
         <button class="seg-btn" data-sheet="todo">待办 <span class="seg-badge" id="pending-count">0</span></button>
       </div>
 
       <div class="filter-row" id="filter-row">
-        <button class="filter-pill active" data-filter="all">全部 (11站)</button>
-        <button class="filter-pill" data-filter="day1">D1 1/24 落地+护肤+足疗</button>
-        <button class="filter-pill" data-filter="day2">D2 1/25 周一办事+奥莱</button>
-        <button class="filter-pill" data-filter="day3">D3 1/26 补逛→乐平</button>
+        <button class="filter-pill active" data-filter="all">全部 (10站)</button>
+        <button class="filter-pill" data-filter="day1">D1 1/24 落地+优衣库+护肤+足疗</button>
+        <button class="filter-pill" data-filter="day2">D2 1/25 周一医院+工行+奥莱</button>
+        <button class="filter-pill" data-filter="day3">D3 1/26 试夹克→乐平</button>
       </div>
     </div>
 
@@ -465,8 +465,8 @@
       <button class="pill-btn" id="editorial-back-btn">← 返回地图</button>
       <div class="editorial-tabs">
         <button class="seg-btn" data-esheet="skin">点痣 & 毛周角化循证指南</button>
-        <button class="seg-btn" data-esheet="fashion">167cm 穿搭/增高鞋/200欧羽绒</button>
-        <button class="seg-btn" data-esheet="homebank">工行办卡 & 老家洗碗机</button>
+        <button class="seg-btn" data-esheet="fashion">优衣库490536 / 167cm穿搭鞋</button>
+        <button class="seg-btn" data-esheet="homebank">工行办卡 & ≤¥200住宿推荐</button>
         <button class="seg-btn" data-esheet="todo">春运抢票 & 事前清单</button>
       </div>
       <button class="icon-circle-btn" id="editorial-x-btn" aria-label="关闭">
@@ -546,47 +546,48 @@ const STOPS = [
     transitDetail: "2号线直连虹桥T2、中山公园、静安寺、南京西路，完全不用换乘。"
   },
   {
-    id: "zhongshan_hotel", order: 1, day: ["day1", "day2", "day3"], shortName: "住宿·中山公园", iconType: "home", urgency: "base", urgencyLabel: "神级选址 · 住2晚 (1/24–26)",
-    name: "推荐住宿大本营：中山公园商圈", address: "上海市长宁区长宁路 / 定西路（地铁2/3/4号线中山公园站）",
-    lat: 31.2182, lng: 121.4163,
-    teaser: "全上海最顺路的选址！2号线连虹桥T2+淮海路，3号线20分钟直达上海南站回乐平，步行10分钟到皮肤病医院！",
-    transitShort: "2号线20min连虹桥T2 · 3号线20min直达上海南站 · 步行10min到医院",
-    whatIsIt: "把你所有 7 件事全部串联起来的“天选落脚点”：下楼就是龙之梦京东洗碗机体验店和郑远元足疗，步行 10 分钟到上海市皮肤病医院和工行，且 2 号线/3 号线双轨覆盖机场、商圈和返乡高铁站。",
+    id: "zhongshan_hotel", order: 1, day: ["day1", "day2", "day3"], shortName: "住宿·≤200元精选", iconType: "home", urgency: "base", urgencyLabel: "≤¥200/晚 · 金沙江路/中山公园 (住2晚)",
+    name: "高性价比住宿大本营（金沙江路 / 中山公园 3号线沿线 · ≤¥200/晚）", address: "优选：普陀区金沙江路/枣阳路华师大圈（距中山公园地铁1站2分钟）或长宁/徐汇3号线沿线",
+    lat: 31.2319, lng: 121.4126,
+    teaser: "离中山公园仅地铁 1 站（2分钟），房价立省一半至 ¥145–198/晚！3号线一趟直达上海南站回乐平！",
+    transitShort: "虹桥T2坐2号线到中山公园转3/4号线1站即达 · 3号线23min直达上海南站",
+    whatIsIt: "中山公园正核心商务酒店普遍 ¥350+，但只要沿地铁 3/4 号线往北坐 **1 站（2分钟）过苏州河到【金沙江路 / 华师大后街商圈】**，既有高校周边的干净连锁基因，房价直接降到 **¥150–¥198/晚**，去皮肤病医院、工行、龙之梦、淮海路、上海南站全在一条顺路动线上！",
     whatWeDo: [
-      "1/24（周日）16:15 办理入住（建议订 1/24–1/26 共 2 晚，周一工作日办事最从容）。",
-      "1/26（周二）上午退房把行李寄存酒店前台，逛完回酒店拿箱，坐 3 号线 20 分钟直达上海南站乘高铁回乐平！"
+      "1/24（周日）16:15 办理入住（1/24 周日–1/26 周二刚好避开周五六周末溢价，且腊月十七后商务客撤离，性价比极高）。",
+      "重点候选门店：①【布丁酒店/布丁严选（上海华师大金沙江路地铁站店）】凯旋北路1555弄2号，出地铁步行5分钟，约 ¥145–185/晚；②【海友酒店（上海长风公园店）】枣阳路279号，华住旗下全自助干净连锁+免费洗衣，约 ¥165–199/晚；③【格林豪泰贝壳酒店（徐家汇体育馆漕溪路店）】3号线漕溪路站，去上海南站仅2站，约 ¥165–199/晚。",
+      "1/26（周二）早上退房把箱子免费寄存前台，逛完回来拿箱，直接坐 3 号线一趟直达上海南站乘高铁回乐平！"
     ],
     tips: [
-      "推荐酒店（¥350–550/晚，干净安静）：全季酒店（中山公园店 / 延安西路店）、亚朵酒店（中山公园店）、桔子水晶或汉庭优佳。",
-      "注意 1 月下旬临近春节，建议提前 2–3 周锁可免费取消的房型。"
+      "省钱订房技巧：提前 2 周在【美团酒店 / 华住会App / 携程】领券比价；在 ¥200 以内优先选全国连锁（海友/布丁严选/贝壳/易佰良品）或汉庭特价无窗房，避开无名老招待所。",
+      "极致省钱备选（¥85–130/晚）：若单人只想睡个干净觉，中山公园/江苏路地铁口也有 4.8 分以上的精品青旅单间/太空舱可选。完整对比表见顶部【卡&住宿】面板！"
     ],
-    transitDetail: "地铁 2 / 3 / 4 号线三线交汇，去你清单里的任何一站几乎都在 30 分钟内。"
+    transitDetail: "金沙江路站拥有 3/4/13 号线三线交汇，1 站到中山公园（2号线），3 号线直通上海南站。"
   },
   {
-    id: "jd_dishwasher", order: 2, day: ["day1"], shortName: "京东洗碗机体验", iconType: "appliance", urgency: "ok", urgencyLabel: "1/24 下午 16:40 顺路逛",
-    name: "京东电器城市旗舰店（长宁龙之梦 B1）", address: "上海市长宁区长宁路1018号 龙之梦城市生活中心 B1层",
+    id: "uniqlo_longemont", order: 2, day: ["day1"], shortName: "优衣库·试490536改裤", iconType: "jacket", urgency: "ok", urgencyLabel: "1/24 16:35 先试裤+免费改裤长！",
+    name: "优衣库 UNIQLO（中山公园长宁龙之梦店 3F）", address: "上海市长宁区长宁路1018号 龙之梦城市生活中心 3F",
     lat: 31.2186, lng: 121.4158,
-    teaser: "5000㎡ 一站式实机对比西门子、方太、美的、海尔洗碗机！看好型号直接网购寄乐平包安装。",
-    transitShort: "就在中山公园地铁口！酒店步行 3 分钟即达",
-    whatIsIt: "上海首家京东电器城市旗舰店，厨电区非常全，可以亲手拉开碗篮试放炒锅、看喷淋臂和烘干结构，而且线上线下同价。",
+    teaser: "找你斯德哥尔摩拍的同款 490536（JW Anderson直筒灰牛仔裤 29码）！国内仅 ¥299 且当场免费改短裤长！",
+    transitShort: "就在中山公园地铁口龙之梦 3F！逛完下楼无缝做面部清洁",
+    whatIsIt: "你照片里那条是 **UNIQLO × JW ANDERSON 联名水洗直筒牛仔裤（全球货号 `490536` / 关联批次 `487206`，色号 `03 Gray` 烟灰，29码/73.5cm）**！瑞典卖 599 SEK / €49.90（≈¥395），国内原价仅 **¥299**（1月底促销常在 ¥199–249），且满 ¥199 享**门店免费修改裤长**！",
     whatWeDo: [
-      "1/24 放完行李趁周日下午 16:40–18:00 逛 1 小时，重点实机对比【西门子（全能舱/晶蕾）、方太（气泡洗）、美的（GX3000/万向洗）、海尔（双面洗）】。",
-      "重点让导购演示：1) 能不能轻松放下家里的大炒锅？ 2) 独立式 vs 嵌入式高度差多少？ 3) 江西老家县城（乐平）售后和上门免费改橱柜政策。"
+      "为什么专门放 Day 1 下午来？因为门店改裤长通常需要 **1–3 小时或次日取**！第一天下午先来试穿 + 让店员拿别针量好裤长送改，做完护肤足疗当晚或第二天路过就能直接拿走成裤！",
+      "进店前打开【优衣库微信小程序】搜货号 **`490536`**（以及关联号 **`487206`**）查看龙之梦店 / 淮海路全球旗舰店 `03 Gray` 29码实时库存；顺便同场对比常规线烟灰色【宽松直筒牛仔裤（`470542`）】。",
+      "167cm 改裤长黄金尺寸：欧版太长、国内原厂内档长约 78.5cm 对 167cm 也会堆叠；试穿时配上你常穿的厚底/运动鞋，让店员把裤脚别到**刚好轻盖鞋面一折（内档长约 69–71cm）**，腿型笔直绝不拖地！"
     ],
     tips: [
-      "去之前一定让乐平家里人拍厨房全景视频 + 量好橱柜台面下净高/净宽/净深！",
-      "强烈建议选 13–16 套大容量 + 自动开门/热风烘干（江西冬季潮湿，纯余温烘干容易闷水汽）。",
-      "看完别在上海买现货，记下型号直接在京东/天猫叠国补（如有）下单寄乐平老家包安装！"
+      "小贴士：如果龙之梦店 29 码刚好缺货，小程序可直接选【门店自提（淮海路旗舰店）】或直接勾选线上改好裤长寄回**江西乐平老家**！",
+      "注意：优衣库改短为标准平针明线（锁边工整耐穿），裁剪后不支持退换，所以试穿时站直+走两步确认好长度再剪。"
     ],
-    transitDetail: "就在住宿商圈核心，步行 3 分钟。"
+    transitDetail: "就在中山公园龙之梦 3F，改完裤子步行 3 分钟直接去隔壁做 18:00 的面部清洁！"
   },
   {
     id: "facial_clean", order: 3, day: ["day1"], shortName: "面部深度清洁", iconType: "facial", urgency: "week", urgencyLabel: "1/24 18:00 · 务必在点痣前做！",
     name: "面部深度清洁护肤（长宁来福士 / 中山公园）", address: "上海市长宁区长宁路1139号 长宁来福士 / 龙之梦商圈（正规皮肤管理 / 海菲秀）",
     lat: 31.2169, lng: 121.4148,
     teaser: "⚠️ 医学顺序红线：必须在周一点痣【之前】做！选温和海菲秀/小气泡+补水舒敏，清黑头不破皮！",
-    transitShort: "就在龙之梦京东电器隔壁！步行 3 分钟即达",
-    whatIsIt: "趁 1/24 周日傍晚看完洗碗机顺路做一次 50 分钟男士面部清洁，把冬季坐飞机+北欧干冷积攒的黑头、闭口、角质彻底清透，且完全不耽误第二天早上的点痣！",
+    transitShort: "就在龙之梦优衣库隔壁！步行 3 分钟即达",
+    whatIsIt: "趁 1/24 周日傍晚在龙之梦试完优衣库改裤长后，顺路做一次 50 分钟男士面部清洁，把冬季坐飞机+北欧干冷积攒的黑头、闭口、角质彻底清透，且完全不耽误第二天早上的点痣！",
     whatWeDo: [
       "1/24 约 17:50–18:50 做【温和清洁 + 补水导入 + 舒敏照光（LED红黄光）】。",
       "项目推荐：优先选 **海菲秀（HydraFacial，体验团购 ¥398–¥680）** 或 **超微小气泡温和清洁+冷喷镇静（团购 ¥99–¥198）**。",
@@ -666,75 +667,60 @@ const STOPS = [
       "167cm 试穿铁律：羽绒服选短款箱型（衣长 62–66cm，绝不买盖屁股中长款！）；鞋子直接看 NB 9060/2002R、Salomon XT-6、Air Max 90、Timberland。",
       "去程建议从中山公园直接打网约车（¥60左右，30分钟直达门口省换乘），买完大包小包打车回酒店也很爽！详细 167cm 选品清单见顶部【穿搭鞋】。"
     ],
-    transitDetail: "距中山公园约 22km，打车 30 分钟；或 2号线至虹桥火车站换 17号线 3 站到赵巷站再短驳/打车 5 分钟。"
+    transitDetail: "距中山公园/金沙江路约 22km，打车 30 分钟；或 2号线至虹桥火车站换 17号线 3 站到赵巷站再短驳/打车 5 分钟。"
   },
   {
-    id: "jingan_appliance", order: 8, day: ["day2", "day3"], shortName: "静安厨电展厅(备选)", iconType: "appliance", urgency: "ok", urgencyLabel: "可选 · 深度看西门子/方太",
-    name: "静安久光 / 红星美凯龙高端厨电展厅（备选）", address: "上海市静安区南京西路1618号（久光百货 7F 家电区）",
-    lat: 31.2241, lng: 121.4455,
-    teaser: "如果龙之梦京东电器想再对比高端嵌入式款，2号线 2 站到静安寺顺路看西门子/方太旗舰柜台。",
-    transitShort: "中山公园乘 2 号线 2 站（6分钟）直达静安寺站",
-    whatIsIt: "高端百货家电层，导购对西门子德系嵌入式和方太水槽/嵌入式洗碗机的安装条件讲解非常细致。",
-    whatWeDo: [
-      "属于备选站点：如果 1/24 在龙之梦京东电器已经选定洗碗机型号，这站可直接跳过，把时间留给淮海路试穿新鞋新衣。"
-    ],
-    tips: [
-      "久光楼下还能顺便逛逛城市超市或买点精致年货带回乐平老家。"
-    ],
-    transitDetail: "地铁 2 号线静安寺站出站即达。"
-  },
-  {
-    id: "huaihai_fashion", order: 9, day: ["day3"], shortName: "淮海路/巨富长试衣", iconType: "jacket", urgency: "ok", urgencyLabel: "1/26 上午 09:30–11:15 查漏补缺",
-    name: "淮海中路 / 巨富长 / 南京西路潮流旗舰圈（试夹克+比价）", address: "上海市黄浦区淮海中路 & 巨鹿路/富民路/静安嘉里（Uniqlo/Carhartt/COS/MD/Lululemon/Nike 001）",
+    id: "huaihai_fashion", order: 8, day: ["day3"], shortName: "淮海路旗舰圈试夹克", iconType: "jacket", urgency: "ok", urgencyLabel: "1/26 上午 09:30–11:15 试夹克+比价",
+    name: "淮海中路优衣库全球旗舰店 / 巨富长 / 南京西路潮流圈", address: "上海市黄浦区淮海中路887号（优衣库全球旗舰店）& 巨鹿路/富民路/静安嘉里",
     lat: 31.2216, lng: 121.4648,
-    teaser: "上海帅夹克 & 潮鞋试穿天花板！线下试准版型尺码，拍货号当场得物/淘宝比价决定现场买还是寄乐平！",
-    transitShort: "中山公园坐 2 号线到静安寺/南京西路（8–10分钟），步行覆盖巨富长与淮海路",
-    whatIsIt: "上海男装门店最密集的黄金试穿带：涵盖 Carhartt WIP、COS、Massimo Dutti、Lululemon、Zara、Uniqlo 全球旗舰店、TX 淮海潮牌集合店，以及 Asics / Hoka / Salomon / NB / Nike 001 旗舰店，非常适合线下试上身效果！",
+    teaser: "5层楼优衣库全球旗舰店（库存最全！）+ Carhartt/MD/COS/Lululemon 短款帅夹克线下试穿比价！",
+    transitShort: "坐地铁 13 号线或 2 号线直达淮海中路/南京西路（12–15分钟）",
+    whatIsIt: "上海男装门店最密集的黄金试穿带：拥有全中国货最全的 **5层优衣库淮海路全球旗舰店**（如果第一天龙之梦店 `490536` 灰牛没码，这里大概率有！），以及 Carhartt WIP、COS、Massimo Dutti、Lululemon、Zara、Nike 001 等旗舰店。",
     whatWeDo: [
-      "1/26 周二早上退房寄包在酒店，09:30–11:15 轻装冲过来重点试穿【帅气短款夹克】和奥莱没买到的鞋服尺码。",
+      "1/26 周二早上退房把行李免费寄存在酒店前台，09:30–11:15 轻装冲过来重点试穿【帅气短款夹克】、优衣库全球旗舰店全系新品与奥莱没买到的鞋服。",
       "【线下试穿+线上比价秘籍】：穿上去镜子前确认版型好看 → 拍下吊牌/水洗标**货号** → 当场搜得物/淘宝/京东！正价店如果线上便宜 ¥200+ 就直接网购填**乐平老家地址**省得拎；如果线下刚好有季末折扣或独一件 S 码直接拿下！",
-      "11:15 准时启程回中山公园拿行李（赶 12:57 上海南站直达乐平北高铁，最晚 11:50 上 3 号线！）。"
+      "11:15 准时启程回酒店拿行李（赶 12:57 上海南站直达乐平北高铁，最晚 11:45 上 3 号线！）。"
     ],
     tips: [
       "167cm 夹克重点试：Carhartt WIP Detroit 短款工装夹克、Massimo Dutti 利落皮/麂皮夹克、COS/Lululemon 极简短款夹克、优衣库短款工装/无缝羽绒。",
-      "去试穿时穿一条自己最常穿的直筒裤，上身比例一眼看准！"
+      "去试穿时可以直接穿上第一天改好裤长的 490536 灰色直筒牛仔裤，上下身比例一眼看准！"
     ],
-    transitDetail: "2号线直达，离中山公园仅 3–4 站。"
+    transitDetail: "2号线/13号线直达，离中山公园/金沙江路仅 3–4 站。"
   },
   {
-    id: "shanghai_south", order: 10, day: ["day3"], shortName: "上海南站→乐平北", iconType: "train", urgency: "now", urgencyLabel: "提前15天 (1/11) 抢春运直达高铁！",
-    name: "上海南站（G3087 直达江西乐平北站！）", address: "上海市徐汇区沪闵路9001号（地铁3号线直达）",
+    id: "shanghai_south", order: 9, day: ["day3"], shortName: "上海南站→乐平北", iconType: "train", urgency: "now", urgencyLabel: "提前15天 (1/11) 抢春运直达高铁！",
+    name: "上海南站（G3087 直达江西乐平北站！）", address: "上海市徐汇区沪闵路9001号（地铁3号线一趟直达）",
     lat: 31.1546, lng: 121.4295,
-    teaser: "重点发现！上海直达乐平北的高铁（如 G3087 12:57→16:26，3h29m）从【上海南站】始发，中山公园坐 3 号线 20 分钟直达！",
-    transitShort: "中山公园乘地铁 3 号线直达上海南站（约 20 分钟，无需换乘！）",
+    teaser: "重点发现！上海直达乐平北的高铁（如 G3087 12:57→16:26，3h29m）从【上海南站】始发，金沙江路/中山公园坐 3 号线 20 分钟直达！",
+    transitShort: "金沙江路 / 中山公园乘地铁 3 号线直达上海南站（约 20–23 分钟，零换乘！）",
     whatIsIt: "依托昌景黄高铁，目前上海直达江西【乐平北站】的直达车次主要在**上海南站**始发（参考车次 G3087：12:57 发车 → 16:26 到达乐平北，全程 3 小时 29 分钟，一趟直达不用拎着新买的大包小包换乘！）。",
     whatWeDo: [
-      "1/26（周二）11:45 从中山公园酒店取行李，乘地铁 **3 号线直达上海南站**（20分钟，约 12:15 进站候车）。",
+      "1/26（周二）11:40 回酒店取寄存行李，乘地铁 **3 号线直达上海南站**（约 12:15 进站候车）。",
       "搭乘 **G3087**（以 2027年1月 12306 最新春运时刻表为准）直达乐平北站，傍晚 16:30 就能到家吃晚饭！"
     ],
     tips: [
       "🚨 **春运抢票死命令**：2027年1月26日是农历腊月十九（春运高峰），高铁票提前 15 天放票，务必在 **2027年1月11日** 定闹钟在铁路 12306 准点抢票并同步开候补！",
       "💡 备选方案：如果直达车没抢到，也可从**上海虹桥站**（2号线20分钟）买到杭州西 / 黄山北 / 景德镇北站内换乘去乐平北。"
     ],
-    transitDetail: "中山公园 → 上海南站：地铁 3 号线直达约 20 分钟（¥4）；打车约 25 分钟（¥35–45）。"
+    transitDetail: "金沙江路/中山公园 → 上海南站：地铁 3 号线直达约 20–23 分钟（¥4）；打车约 25 分钟（¥35–45）。"
   }
 ];
 
 const SH_ROUTES = [
-  { id: "r_d1", day: "day1", color: "#0369A1", dash: "6, 6", points: [[31.1941, 121.3266], [31.2182, 121.4163], [31.2186, 121.4158], [31.2169, 121.4148], [31.2145, 121.4182]], label: "2号线 20min直达中山公园", labelPos: [31.208, 121.370] },
-  { id: "r_d2_am", day: "day2", color: "#DC2626", points: [[31.2182, 121.4163], [31.2127, 121.4216], [31.2165, 121.4188]] },
+  { id: "r_d1", day: "day1", color: "#0369A1", dash: "6, 6", points: [[31.1941, 121.3266], [31.2319, 121.4126], [31.2186, 121.4158], [31.2169, 121.4148], [31.2145, 121.4182]], label: "2号线转3号线 · 25min到住宿圈", labelPos: [31.208, 121.370] },
+  { id: "r_d2_am", day: "day2", color: "#DC2626", points: [[31.2319, 121.4126], [31.2127, 121.4216], [31.2165, 121.4188]] },
   { id: "r_d2_pm", day: "day2", color: "#BE185D", dash: "7, 5", points: [[31.2165, 121.4188], [31.1585, 121.2194]], label: "去青浦奥莱 · 打车30min / 17号线50min", labelPos: [31.186, 121.312] },
-  { id: "r_d3_a", day: "day3", color: "#6D28D9", points: [[31.2182, 121.4163], [31.2241, 121.4455], [31.2216, 121.4648]] },
-  { id: "r_d3_b", day: "day3", color: "#C2410C", dash: "7, 5", points: [[31.2182, 121.4163], [31.1546, 121.4295]], label: "3号线 20min直达上海南站→乐平北", labelPos: [31.186, 121.423] }
+  { id: "r_d3_a", day: "day3", color: "#6D28D9", points: [[31.2319, 121.4126], [31.2216, 121.4648]] },
+  { id: "r_d3_b", day: "day3", color: "#C2410C", dash: "7, 5", points: [[31.2319, 121.4126], [31.1546, 121.4295]], label: "3号线直达上海南站→乐平北", labelPos: [31.186, 121.423] }
 ];
 
 const TODO_ITEMS = [
   { id: "sh_t1", tier: "now", title: "12306 抢春运高铁票（上海南 → 乐平北 G3087 / 1月26日）", deadline: "2027年1月11日准点开抢", desc: "1月26日为农历腊月十九春运高峰！提前 15 天放票，设好闹钟+提前填好乘车人+若秒光第一时间提交 12306 官方候补（同时备选虹桥经景德镇北中转）。", stopId: "shanghai_south" },
   { id: "sh_t2", tier: "now", title: "预约「上海市皮肤病医院（武夷路院区）」1月25日周一早号", deadline: "提前 7–14 天公众号预约", desc: "微信搜【上海市皮肤病医院】→ 选【武夷路院区】→ 挂【皮肤外科/医学美容科（点痣）】+【皮肤内科（毛周角化开药）】。切记挂周一工作日！", stopId: "skin_hospital" },
-  { id: "sh_t6", tier: "week", title: "提前 1–2 天预约 1/24 周日傍晚面部清洁（必须在点痣前做！）", deadline: "出发前 2 天美团/点评预约", desc: "在中山公园龙之梦/来福士约 1/24 18:00 左右的温和海菲秀/小气泡+补水舒敏（避开高浓度刷酸和暴力针清，以免影响第二天点痣）。", stopId: "facial_clean" },
-  { id: "sh_t3", tier: "week", title: "提前订好中山公园商圈酒店（1/24–1/26 共2晚）", deadline: "提前 2–3 周锁定免费取消房", desc: "推荐全季/亚朵/桔子水晶中山公园店，出门就是 2/3/4 号线、龙之梦京东电器、郑远元和皮肤病医院。", stopId: "zhongshan_hotel" },
+  { id: "sh_t3", tier: "week", title: "提前订好 ≤¥200/晚 3号线沿线连锁酒店（1/24–1/26 共2晚）", deadline: "提前 2 周美团/华住会锁房", desc: "首选金沙江路/华师大圈【布丁严选（金沙江路地铁站店）】或【海友酒店（长风公园店）】（距中山公园仅1站，约 ¥150–198/晚），或3号线漕溪路【贝壳酒店】。", stopId: "zhongshan_hotel" },
+  { id: "sh_t6", tier: "week", title: "提前 1–2 天预约 1/24 周日傍晚面部清洁（必须在点痣前做！）", deadline: "出发前 2 天美团/点评预约", desc: "在中山公园龙之梦/来福士约 1/24 18:00 左右的温和海菲秀/小气泡+补水舒敏（先逛完龙之梦 3F 优衣库改裤长刚好无缝衔接！）。", stopId: "facial_clean" },
   { id: "sh_t4", tier: "week", title: "提前往工商银行存一笔“砖”+ 备好海外博士证明材料", deadline: "出发前 1–2 周准备", desc: "无国内社保办工行信用卡，提前把部分资金存工行定期/理财提升星级，准备好身份证、护照、芬兰博士在读证明/学生证与奖学金流水，周一去网点申【宇宙星座简约白金卡】。", stopId: "icbc_bank" },
-  { id: "sh_t5", tier: "week", title: "让乐平老家父母拍厨房视频 + 精准测量橱柜尺寸", deadline: "去上海体验店前完成", desc: "量清楚台面下净高、净宽、净深，以及进水口、排水管、三孔插座位置，带着照片和尺寸去龙之梦京东电器问导购最靠谱！", stopId: "jd_dishwasher" }
+  { id: "sh_t7", tier: "week", title: "出发前在「优衣库微信小程序」查货号 490536 / 487206 门店库存", deadline: "1/24 落地当天随手查", desc: "查 `03 Gray` 29码在【上海长宁龙之梦店】或【淮海中路全球旗舰店】库存，或直接小程序勾选改短裤长（内档长约 69–71cm）寄乐平老家。", stopId: "uniqlo_longemont" }
 ];
 
 // ==================== 4. STATE & MAP LOGIC ====================
@@ -899,10 +885,10 @@ function renderDock(list) {
     `<div class="group-divider"><span><span class="group-dot" style="background:${dot}"></span>${title}</span><span>${items.length} 站</span></div>${items.map(renderCard).join("")}`;
 
   box.innerHTML =
-    section("推荐大本营（强烈建议住这里）", "var(--brand)", base) +
-    section("Day 1 · 1/24 周日（落地+洗碗机+面部清洁+足疗）", "var(--accent)", d1) +
+    section("高性价比住宿大本营（≤¥200/晚）", "var(--brand)", base) +
+    section("Day 1 · 1/24 周日（落地+优衣库改裤+面部清洁+足疗）", "var(--accent)", d1) +
     section("Day 2 · 1/25 周一（医院+工行+青浦奥莱）", "var(--urgent)", d2) +
-    section("Day 3 · 1/26 周二（补逛→上海南站回乐平）", "var(--warm)", d3);
+    section("Day 3 · 1/26 周二（试夹克→上海南站回乐平）", "var(--warm)", d3);
 
   box.querySelectorAll(".stop-card").forEach(card => {
     const id = card.dataset.id;
@@ -1108,6 +1094,16 @@ function buildFashionHtml() {
       <p>核心原则：<strong>拉高腰线 + 自然物理增高 3.5–5cm + 线下试准上身效果，拍货号全网比价决定现场买还是直寄乐平老家！</strong></p>
     </div>
 
+    <div class="info-card" style="border-left:4px solid var(--ok);margin-bottom:18px;background:#F0FDF4;">
+      <h3>🎯 你的斯德哥尔摩照片同款精准锁定：UNIQLO × JW ANDERSON 水洗直筒牛仔裤 <span class="badge badge-ok">货号 490536 · 省钱+免费改短</span></h3>
+      <ul>
+        <li><strong>吊牌解码</strong>：全球核心货号 <strong><code>490536</code></strong>（同款不同批次关联号 <strong><code>487206</code></strong>），色号 <strong><code>03 Gray</code>（复古水洗烟灰）</strong>，尺码 <strong><code>29 inch / 73.5cm</code></strong>（国内吊牌对应 <code>165/74A(29)</code> 或 <code>170/74A(29)</code>），100% 挺括纯棉牛仔布 + 后袋 JWA 刺绣标。</li>
+        <li><strong>价格直接省 ¥100–200</strong>：瑞典卖 <code>SEK 599 / €49.90</code>（约 <strong>¥395</strong>），中国大陆官方原价仅 <strong>¥299</strong>（1 月底季末折扣经常降到 <strong>¥199–¥249</strong>）！</li>
+        <li><strong>为什么北欧版太长 & 上海怎么改最帅</strong>：你拍的吊牌左下角是 <code>EU</code> 欧版长裤腿，而国内版原厂内档长约 <code>78.5cm</code> 对 167cm 依然会偏长堆叠。在中国大陆优衣库买满 ¥199 享<strong>免费修改裤长</strong>：建议 <strong>1/24 下午在【长宁龙之梦 3F 优衣库】</strong> 试穿时脚踩你常穿的厚底/运动鞋，让店员拿别针折到<strong>裤脚刚好轻触鞋面一折（内档长约 69–71cm）</strong>送改，不拖地且瞬间显腿直！</li>
+        <li><strong>同场平替双保险</strong>：进店前先用【优衣库微信小程序】搜 <code>490536</code> 和 <code>487206</code> 查上海各店（龙之梦店 / 淮海路全球旗舰店）库存；若联名款个别门店断码，直接试优衣库常规王牌 <strong>宽松直筒牛仔裤（Wide Straight Jeans，货号 <code>470542</code>，同有 03/07 水洗灰色，¥299 免费改裤长）</strong>，版型几乎一脉相承！</li>
+      </ul>
+    </div>
+
     <div class="info-card" style="border-left:4px solid var(--warm);margin-bottom:18px;">
       <h3>帅气短款夹克必试清单 + 线下试穿/线上比价策略 <span class="badge badge-brand">上身出片核心</span></h3>
       <div class="grid-2" style="margin-bottom:0;margin-top:8px;">
@@ -1174,28 +1170,28 @@ function buildFashionHtml() {
 function buildHomeBankHtml() {
   return `
     <div class="section-hero">
-      <h2>工商银行办信用卡（海外无社保破局） & 乐平老家洗碗机选购</h2>
-      <p>把银行风控门槛和老家厨房安装避坑提前摸透，周一上午去工行、周日下午看洗碗机一次搞定不踩雷。</p>
+      <h2>工商银行办信用卡（海外无社保破局） & ≤¥200/晚 顺路住宿攻略</h2>
+      <p>既把全部办事地点控制在 15–25 分钟地铁圈内，又把住宿预算稳稳压在 <strong>200 元人民币/晚以内</strong>。</p>
     </div>
 
     <div class="grid-2">
+      <div class="info-card" style="border-left:4px solid var(--brand);">
+        <h3>≤ ¥200/晚 黄金住宿选址：为什么选「金沙江路 / 华师大圈」或「3号线沿线」？</h3>
+        <ul>
+          <li><strong>1 站之隔省一半房费</strong>：中山公园正核心商务酒店普遍 ¥320–500/晚；但顺着地铁 3/4 号线往北坐 <strong>仅 1 站（2分钟）到【金沙江路站（华东师大普陀校区旁）】</strong>，高校周边连锁酒店瞬间降到 <strong>¥145–¥198/晚</strong>！而且 1/24(周日)–1/26(周二) 避开了周末涨价！</li>
+          <li><strong>首选 1：布丁酒店 / 布丁严选（上海华师大金沙江路地铁站店）</strong><br/>📍 普陀区凯旋北路1555弄2号（3/4/13号线金沙江路站步行5分钟）· <strong>约 ¥145–¥185/晚</strong><br/>✅ 地铁 1 站到中山公园（优衣库/护肤/郑远元/医院/工行），13号线直通南京西路/淮海路，<strong>3号线一趟直达上海南站回乐平</strong>！</li>
+          <li><strong>首选 2：海友酒店（上海长风公园店 · 华住旗下）</strong><br/>📍 普陀区枣阳路279号（近华师大/金沙江路商圈）· <strong>约 ¥165–¥199/晚</strong><br/>✅ 华住集团标准化干净床品 + 全自助入住 + 免费自助洗烘，卫生最稳妥。</li>
+          <li><strong>首选 3：格林豪泰贝壳酒店（徐家汇体育馆地铁站店） / 易佰良品</strong><br/>📍 徐汇区漕溪路123号（3号线漕溪路站）· <strong>约 ¥165–¥199/晚</strong><br/>✅ 同样在 3 号线上：去中山公园 12 分钟，<strong>去上海南站坐高铁仅 2 站（6分钟）</strong>！此外华住会 App 搜金沙江路/中山公园周边【汉庭】也常能捡漏 ¥199 特价无窗房。</li>
+          <li><strong>极致省钱（¥85–¥130/晚）</strong>：若单人只求干净睡两晚，中山公园/江苏路地铁旁 4.8 分以上精品青旅独立单间/太空舱更便宜。</li>
+        </ul>
+      </div>
+
       <div class="info-card" style="border-left:4px solid var(--warn);">
         <h3>工商银行信用卡办理实战攻略（海外博士/无国内社保）</h3>
         <ul>
           <li><strong>首选神卡：工银宇宙星座信用卡（简约白金版，1+1 银联+Visa）</strong><br/>✅ 有效期内直接免年费（零持有成本，人在芬兰不怕忘刷卡扣费）<br/>✅ 境外 Visa 消费享笔笔 1% 返现 + 10 币种 0 货币转换费</li>
           <li><strong>千万避坑</strong>：不要申请【环球旅行标准白金卡】（刚性年费 ¥2000/年，需年消费 20 万才免）；如果实在想办环球系列，只选金卡或确认免年费条款。</li>
           <li><strong>无国内社保怎么过审？</strong><br/>1) <strong>不要盲目手机网申</strong>（系统无国内社保极易秒拒进灰名单）；<br/>2) <strong>提前“搬砖”</strong>：把几万元转入工行买定期/大额存单/稳健理财，先把工行客户星级提上去；<br/>3) <strong>1/25（周一）带齐材料去网点</strong>：身份证、护照、芬兰高校博士在读证明/学生证、奖学金/收入流水或父母第二还款来源说明，先让网点客户经理辅助评估进件！</li>
-        </ul>
-      </div>
-
-      <div class="info-card" style="border-left:4px solid var(--accent);">
-        <h3>江西乐平老家买洗碗机：看店 + 下单 5 大关键</h3>
-        <ul>
-          <li><strong>核心思路</strong>：在上海【中山公园龙之梦 B1 京东电器】把西门子、方太、美的、海尔实机全摸一遍、定好型号，<strong>直接网上下单寄到江西乐平老家</strong>（还能享当年国补/以旧换新补贴 + 官方免费上门安装！）。</li>
-          <li><strong>买大不买小（铁律）</strong>：老家做饭锅大碗多，务必选 <strong>13–16 套大容量</strong>，才能把炒锅、电饭煲内胆、汤碗一次塞进去洗，8–10 套买回去极易吃灰！</li>
-          <li><strong>烘干必须选强的</strong>：江西冬天和梅雨季潮湿，优先选 <strong>热风烘干 + 自动开门烘干</strong>（或西门子晶蕾烘干），带 <strong>72–168 小时抑菌存储</strong>，可以直接当消毒碗柜用。</li>
-          <li><strong>去体验店前必让家里量好</strong>：1) 橱柜台面下净高（常规嵌入式要 775mm/805mm；老厨房不够高就选 <strong>独立式</strong> 放阳台/餐厅或 <strong>方太水槽式</strong>）；2) 进水、下水、插座位置（插座必须在旁边柜子，不能顶在机器正后方！）。</li>
-          <li><strong>4 个重点看实机的标杆系列</strong>：西门子全能舱/晶蕾、方太高能气泡洗、美的 GX3000/万向洗、海尔双面洗（性价比极高）。</li>
         </ul>
       </div>
     </div>
